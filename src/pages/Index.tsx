@@ -1,14 +1,37 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Loader2 } from "lucide-react";
 
-const Index = () => {
+export default function Index() {
+  const navigate = useNavigate();
+  const { user, role, loading } = useAuth();
+
+  useEffect(() => {
+    if (loading) return;
+
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+
+    // Redirect based on role
+    if (role === "teacher") {
+      navigate("/teacher");
+    } else if (role === "parent") {
+      navigate("/parent");
+    } else {
+      // No role assigned yet - show a message or redirect to auth
+      navigate("/auth");
+    }
+  }, [user, role, loading, navigate]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+        <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
+        <p className="text-muted-foreground">Yükleniyor...</p>
       </div>
     </div>
   );
-};
-
-export default Index;
+}

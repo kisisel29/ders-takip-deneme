@@ -1,0 +1,291 @@
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { QuickLessonForm } from "@/components/lessons/QuickLessonForm";
+import { LessonCard } from "@/components/lessons/LessonCard";
+import { HomeworkCard } from "@/components/homeworks/HomeworkCard";
+import { AddHomeworkDialog } from "@/components/homeworks/AddHomeworkDialog";
+import { MessagesPanel } from "@/components/messages/MessagesPanel";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { supabase } from "@/integrations/supabase/client";
+import { ArrowLeft, BookOpen, ClipboardList, MessageSquare, School, User, Plus, Loader2 } from "lucide-react";
+import type { Student, Lesson, Homework } from "@/types/database";
+
+export default function StudentDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const [student, setStudent] = useState<Student | null>(null);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [homeworks, setHomeworks] = useState<Homework[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [homeworkDialogOpen, setHomeworkDialogOpen] = useState(false);
+
+  useEffect(() => {
+    if (id) {
+      fetchStudent();
+      fetchLessons();
+      fetchHomeworks();
+    }
+  }, [id]);
+
+  const fetchStudent = async () => {
+    const { data, error } = await supabase
+      .from("students")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    setLoading(false);
+
+    if (error) {
+      console.error("Error fetching student:", error);
+      return;
+    }
+
+    setStudent(data);
+  };
+
+  const fetchLessons = async () => {
+    const { data, error } = await supabase
+      .from("lessons")
+      .select("*")
+      .eq("student_id", id)
+      .order("lesson_date", { ascending: false })
+      .order("start_time", { ascending: false });
+
+    if (error) {
+      console.error("Error fetching lessons:", error);
+      return;
+    }
+
+    setLessons(data || []);
+  };
+
+  const fetchHomeworks = async () => {
+    const { data, error } = await supabase
+      .from("homeworks")
+      .select("*")
+      .eq("student_id", id)
+      .order("assigned_at", { ascending: false });
+
+    if (error) {
+      console.error("Error fetching homeworks:", error);
+      return;
+    }
+
+    setHomeworks(data || []);
+  };
+
+  const handleDataUpdate = () => {
+    fetchLessons();
+    fetchHomeworks();
+  };
+
+  if (loading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!student) {
+    return (
+      <DashboardLayout>
+        <div className="text-center py-12">
+          <p className="text-muted-foreground mb-4">Öğrenci bulunamadı</p>
+          <Button variant="outline" onClick={() => navigate("/teacher/students")}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Öğrenci Listesine Dön
+          </Button>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  const initials = `${student.first_name[0]}${student.last_name[0]}`.toUpperCase();
+  const pendingHomeworks = homeworks.filter(h => !h.is_completed);
+  const completedHomeworks = homeworks.filter(h => h.is_completed);
+
+  return (
+    <DashboardLayout>
+      {/* Back Button */}
+      <Button
+        variant="ghost"
+        onClick={() => navigate("/teacher/students")}
+        className="mb-4"
+      >
+        <ArrowLeft className="w-4 h-4 mr-2" />
+        Geri
+      </Button>
+
+      {/* Student Info Card */}
+      <Card className="mb-6">
+        <CardContent className="p-6">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
+            <Avatar className="w-16 h-16 border-2 border-primary/20">
+              <AvatarFallback className="bg-primary/10 text-primary font-display font-bold text-xl">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2">
+                <h1 className="text-2xl font-display font-bold">
+                  {student.first_name} {student.last_name}
+                </h1>
+                <Badge variant={student.is_active ? "default" : "secondary"}>
+                  {student.is_active ? "Aktif" : "Pasif"}
+                </Badge>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                {student.grade_level && (
+                  <span className="flex items-center gap-1">
+                    <BookOpen className="w-4 h-4" />
+                    {student.grade_level}
+                  </span>
+                )}
+                {student.school_name && (
+                  <span className="flex items-center gap-1">
+                    <School className="w-4 h-4" />
+                    {student.school_name}
+                  </span>
+                )}
+              </div>
+
+              {student.notes && (
+                <p className="mt-3 text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                  {student.notes}
+                </p>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Quick Lesson Form */}
+        <div className="lg:col-span-1">
+          <QuickLessonForm
+            preselectedStudentId={student.id}
+            onSuccess={handleDataUpdate}
+          />
+        </div>
+
+        {/* Tabs Section */}
+        <div className="lg:col-span-2">
+          <Tabs defaultValue="lessons">
+            <TabsList className="mb-4">
+              <TabsTrigger value="lessons" className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4" />
+                Dersler ({lessons.length})
+              </TabsTrigger>
+              <TabsTrigger value="homeworks" className="flex items-center gap-2">
+                <ClipboardList className="w-4 h-4" />
+                Ödevler ({homeworks.length})
+              </TabsTrigger>
+              <TabsTrigger value="messages" className="flex items-center gap-2">
+                <MessageSquare className="w-4 h-4" />
+                Mesajlar
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="lessons">
+              {lessons.length === 0 ? (
+                <Card>
+                  <CardContent className="py-8 text-center">
+                    <p className="text-muted-foreground">
+                      Henüz ders kaydı yok
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-3">
+                  {lessons.map((lesson) => (
+                    <LessonCard key={lesson.id} lesson={lesson} />
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="homeworks">
+              <div className="flex justify-end mb-4">
+                <Button onClick={() => setHomeworkDialogOpen(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Ödev Ekle
+                </Button>
+              </div>
+
+              {homeworks.length === 0 ? (
+                <Card>
+                  <CardContent className="py-8 text-center">
+                    <p className="text-muted-foreground">
+                      Henüz ödev verilmemiş
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  {pendingHomeworks.length > 0 && (
+                    <div>
+                      <h3 className="font-display font-semibold text-foreground mb-3">
+                        Bekleyen Ödevler ({pendingHomeworks.length})
+                      </h3>
+                      <div className="space-y-3">
+                        {pendingHomeworks.map((homework) => (
+                          <HomeworkCard
+                            key={homework.id}
+                            homework={homework}
+                            onUpdate={fetchHomeworks}
+                            isTeacher
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {completedHomeworks.length > 0 && (
+                    <div>
+                      <h3 className="font-display font-semibold text-muted-foreground mb-3">
+                        Tamamlanan Ödevler ({completedHomeworks.length})
+                      </h3>
+                      <div className="space-y-3">
+                        {completedHomeworks.map((homework) => (
+                          <HomeworkCard
+                            key={homework.id}
+                            homework={homework}
+                            onUpdate={fetchHomeworks}
+                            isTeacher
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="messages">
+              <MessagesPanel studentId={student.id} />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
+
+      <AddHomeworkDialog
+        open={homeworkDialogOpen}
+        onOpenChange={setHomeworkDialogOpen}
+        studentId={student.id}
+        onSuccess={fetchHomeworks}
+      />
+    </DashboardLayout>
+  );
+}
