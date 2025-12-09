@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -22,16 +29,74 @@ interface AddStudentDialogProps {
   onSuccess: () => void;
 }
 
+interface Parent {
+  id: string;
+  full_name: string | null;
+}
+
 export function AddStudentDialog({ open, onOpenChange, onSuccess }: AddStudentDialogProps) {
   const [loading, setLoading] = useState(false);
+  const [parents, setParents] = useState<Parent[]>([]);
+  const [loadingParents, setLoadingParents] = useState(false);
   const [formData, setFormData] = useState({
     first_name: "",
     last_name: "",
     grade_level: "",
     school_name: "",
     notes: "",
+    parent_id: "",
     is_active: true,
   });
+
+  useEffect(() => {
+    if (open) {
+      fetchParents();
+    }
+  }, [open]);
+
+  const fetchParents = async () => {
+    setLoadingParents(true);
+    try {
+      // Get all users with parent role
+      const { data: roleData, error: roleError } = await supabase
+        .from("user_roles")
+        .select("user_id")
+        .eq("role", "parent");
+
+      if (roleError) {
+        console.error("Error fetching parent roles:", roleError);
+        setLoadingParents(false);
+        return;
+      }
+
+      if (!roleData || roleData.length === 0) {
+        setParents([]);
+        setLoadingParents(false);
+        return;
+      }
+
+      const parentIds = roleData.map((r) => r.user_id);
+
+      // Get profiles for these users
+      const { data: profilesData, error: profilesError } = await supabase
+        .from("profiles")
+        .select("id, full_name")
+        .in("id", parentIds)
+        .order("full_name");
+
+      if (profilesError) {
+        console.error("Error fetching parent profiles:", profilesError);
+        setLoadingParents(false);
+        return;
+      }
+
+      setParents(profilesData || []);
+    } catch (error) {
+      console.error("Error fetching parents:", error);
+    } finally {
+      setLoadingParents(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +114,7 @@ export function AddStudentDialog({ open, onOpenChange, onSuccess }: AddStudentDi
       grade_level: formData.grade_level.trim() || null,
       school_name: formData.school_name.trim() || null,
       notes: formData.notes.trim() || null,
+      parent_id: formData.parent_id || null,
       is_active: formData.is_active,
     });
 
@@ -67,6 +133,7 @@ export function AddStudentDialog({ open, onOpenChange, onSuccess }: AddStudentDi
       grade_level: "",
       school_name: "",
       notes: "",
+      parent_id: "",
       is_active: true,
     });
     onSuccess();
@@ -105,6 +172,30 @@ export function AddStudentDialog({ open, onOpenChange, onSuccess }: AddStudentDi
                 required
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="parent_id">Veli</Label>
+            <Select
+              value={formData.parent_id}
+              onValueChange={(value) => setFormData({ ...formData, parent_id: value })}
+              disabled={loadingParents}
+            >
+              <SelectTrigger id="parent_id">
+                <SelectValue placeholder={loadingParents ? "Yükleniyor..." : "Veli seçin (opsiyonel)"} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Veli seçilmedi</SelectItem>
+                {parents.map((parent) => (
+                  <SelectItem key={parent.id} value={parent.id}>
+                    {parent.full_name || "İsimsiz Veli"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {parents.length === 0 && !loadingParents && (
+              <p className="text-xs text-muted-foreground">Sistemde kayıtlı veli bulunmamaktadır.</p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
