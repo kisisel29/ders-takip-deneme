@@ -35,16 +35,27 @@ export default function StudentDetailPage() {
       return;
     }
     
+    // Reset state when ID changes
+    setStudent(null);
+    setLessons([]);
+    setHomeworks([]);
+    setLoading(true);
+    
     fetchStudent();
     fetchLessons();
     fetchHomeworks();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const fetchStudent = async () => {
     if (!id) {
+      console.error("Student ID is missing");
       setLoading(false);
       return;
     }
+
+    console.log("Fetching student with ID:", id);
+    setLoading(true);
 
     try {
       const { data, error } = await supabase
@@ -53,20 +64,24 @@ export default function StudentDetailPage() {
         .eq("id", id)
         .single();
 
-      setLoading(false);
+      console.log("Student fetch result:", { data, error });
 
       if (error) {
         console.error("Error fetching student:", error);
+        setLoading(false);
         toast.error("Öğrenci bilgileri yüklenirken bir hata oluştu");
         return;
       }
 
       if (!data) {
-        console.error("Student not found");
+        console.error("Student not found for ID:", id);
+        setLoading(false);
         return;
       }
 
+      console.log("Student loaded successfully:", data);
       setStudent(data);
+      setLoading(false);
     } catch (err) {
       console.error("Exception fetching student:", err);
       setLoading(false);
@@ -126,11 +141,14 @@ export default function StudentDetailPage() {
     fetchStudent();
   };
 
+  console.log("StudentDetailPage render:", { loading, student: !!student, id });
+
   if (loading) {
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="ml-3 text-muted-foreground">Yükleniyor...</p>
         </div>
       </DashboardLayout>
     );
@@ -141,6 +159,7 @@ export default function StudentDetailPage() {
       <DashboardLayout>
         <div className="text-center py-12">
           <p className="text-muted-foreground mb-4">Öğrenci bulunamadı</p>
+          <p className="text-xs text-muted-foreground mb-4">ID: {id}</p>
           <Button variant="outline" onClick={() => navigate("/teacher/students")}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             Öğrenci Listesine Dön
