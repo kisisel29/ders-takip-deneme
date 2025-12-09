@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2, BookOpen, Save, Sparkles } from "lucide-react";
 import type { Student } from "@/types/database";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface QuickLessonFormProps {
   onSuccess?: () => void;
@@ -16,6 +17,7 @@ interface QuickLessonFormProps {
 }
 
 export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLessonFormProps) {
+  const { role } = useAuth();
   const [loading, setLoading] = useState(false);
   const [students, setStudents] = useState<Student[]>([]);
   const [formData, setFormData] = useState({
@@ -61,6 +63,12 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
       return;
     }
 
+    // RLS: only teachers can insert lessons
+    if (role !== "teacher") {
+      toast.error("Ders eklemek için öğretmen rolüyle giriş yapmalısınız.");
+      return;
+    }
+
     setLoading(true);
 
     // Calculate end time
@@ -84,7 +92,10 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
 
     if (error) {
       console.error("Error adding lesson:", error);
-      toast.error("Ders kaydı eklenirken bir hata oluştu");
+      const message = error.message?.includes("policy")
+        ? "Yetki hatası: Öğretmen rolüyle giriş yaptığınızdan emin olun."
+        : `Ders kaydı eklenirken hata: ${error.message}`;
+      toast.error(message);
       return;
     }
 

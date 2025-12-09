@@ -6,6 +6,8 @@ import { Loader2 } from "lucide-react";
 export default function Index() {
   const navigate = useNavigate();
   const { user, role, loading } = useAuth();
+  const [retryingRole, setRetryingRole] = React.useState(false);
+  const { refreshProfile } = useAuth();
 
   useEffect(() => {
     if (loading) return;
@@ -15,16 +17,22 @@ export default function Index() {
       return;
     }
 
+    // If role henüz gelmediyse tekrar profili yenilemeyi dene
+    if (!role) {
+      if (!retryingRole) {
+        setRetryingRole(true);
+        refreshProfile().finally(() => setRetryingRole(false));
+      }
+      return; // rol gelene kadar bekle
+    }
+
     // Redirect based on role
     if (role === "teacher") {
       navigate("/teacher");
     } else if (role === "parent") {
       navigate("/parent");
-    } else {
-      // No role assigned yet - show a message or redirect to auth
-      navigate("/auth");
     }
-  }, [user, role, loading, navigate]);
+  }, [user, role, loading, navigate, retryingRole, refreshProfile]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">

@@ -9,7 +9,9 @@ import Auth from "./pages/Auth";
 import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import StudentsPage from "./pages/teacher/StudentsPage";
 import StudentDetailPage from "./pages/teacher/StudentDetailPage";
+import TeacherLessonsPage from "./pages/teacher/TeacherLessonsPage";
 import ParentDashboard from "./pages/parent/ParentDashboard";
+import ParentLessonsPage from "./pages/parent/ParentLessonsPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,9 +31,11 @@ const App = () => (
             <Route path="/teacher" element={<TeacherDashboard />} />
             <Route path="/teacher/students" element={<StudentsPage />} />
             <Route path="/teacher/students/:id" element={<StudentDetailPage />} />
+            <Route path="/teacher/lessons" element={<TeacherLessonsPage />} />
             
             {/* Parent Routes */}
             <Route path="/parent" element={<ParentDashboard />} />
+            <Route path="/parent/lessons" element={<ParentLessonsPage />} />
             
             {/* 404 */}
             <Route path="*" element={<NotFound />} />

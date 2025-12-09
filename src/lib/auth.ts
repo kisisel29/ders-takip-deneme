@@ -24,19 +24,109 @@ export async function signIn(email: string, password: string) {
   return { data, error };
 }
 
-export async function signUp(email: string, password: string, fullName: string) {
+export async function signUp(email: string, password: string, fullName: string, role: AppRole) {
+  console.log("signUp called with:", { email, fullName, role });
+  
+  // Check Supabase connection
+  if (!supabase) {
+    console.error("Supabase client is not initialized");
+    return { 
+      data: null, 
+      error: new Error("Supabase bağlantısı kurulamadı. Lütfen .env dosyasını kontrol edin.") 
+    };
+  }
+
   const redirectUrl = `${window.location.origin}/`;
   
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: redirectUrl,
-      data: {
-        full_name: fullName,
+  console.log("Calling supabase.auth.signUp...");
+  
+  let data, error;
+  try {
+    const result = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: redirectUrl,
+        data: {
+          full_name: fullName,
+          role: role, // Store role in metadata for trigger
+        },
       },
-    },
+    });
+    data = result.data;
+    error = result.error;
+  } catch (err) {
+    console.error("SignUp exception:", err);
+    error = err instanceof Error ? err : new Error("Network hatası: Sunucuya bağlanılamadı");
+    data = null;
+  }
+
+  console.log("SignUp response:", { 
+    user: data?.user?.id, 
+    session: !!data?.session, 
+    error: error?.message 
   });
+
+  // Ensure we have a session (some projects return null session if email confirmation is on)
+  let session = data?.session ?? null;
+  if (!session && email && password) {
+    const sessionResult = await supabase.auth.signInWithPassword({ email, password });
+    session = sessionResult.data.session ?? null;
+  }
+
+  if (!session || !session.user) {
+    return { 
+      data, 
+      error: new Error("Oturum açılamadı. Lütfen e-posta doğrulamasının kapalı olduğundan emin olun ve tekrar deneyin.") 
+    };
+  }
+
+  // If signup successful, add role to user_roles table
+  if (session.user && !error) {
+    console.log("Adding role to user_roles table...");
+    try {
+      const { data: roleData, error: roleError } = await supabase
+        .from("user_roles")
+        .insert({
+          user_id: session.user.id,
+          role: role,
+        })
+        .select();
+
+      console.log("Role insert response:", { roleData, roleError });
+
+      if (roleError) {
+        console.error("Error adding user role:", roleError);
+        console.error("Role error details:", {
+          message: roleError.message,
+          details: roleError.details,
+          hint: roleError.hint,
+          code: roleError.code
+        });
+        // Return original signup data but with role error
+        return { 
+          data, 
+          error: roleError || new Error(`Rol eklenirken hata: ${roleError.message}`) 
+        };
+      }
+      
+      console.log("Role successfully added!");
+    } catch (err) {
+      console.error("Exception adding user role:", err);
+      return { 
+        data, 
+        error: err instanceof Error ? err : new Error("Rol eklenirken beklenmeyen bir hata oluştu")
+      };
+    }
+  } else if (error) {
+    console.error("SignUp error:", error);
+    console.error("SignUp error details:", {
+      message: error.message,
+      status: error.status,
+      name: error.name
+    });
+  }
+
   return { data, error };
 }
 

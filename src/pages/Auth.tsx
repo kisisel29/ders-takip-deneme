@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { MathBackground } from "@/components/ui/MathBackground";
-import { signIn, signUp } from "@/lib/auth";
+import { signIn, signUp, type AppRole } from "@/lib/auth";
 import { toast } from "sonner";
 import { Loader2, GraduationCap, Mail, Lock, User } from "lucide-react";
 
@@ -23,6 +24,7 @@ export default function Auth() {
   const [signupEmail, setSignupEmail] = useState("");
   const [signupPassword, setSignupPassword] = useState("");
   const [signupName, setSignupName] = useState("");
+  const [signupRole, setSignupRole] = useState<AppRole>("parent");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,22 +65,73 @@ export default function Auth() {
       return;
     }
 
-    setLoading(true);
-    const { data, error } = await signUp(signupEmail, signupPassword, signupName);
-    setLoading(false);
-
-    if (error) {
-      console.error("Signup error:", error);
-      if (error.message.includes("already registered")) {
-        toast.error("Bu e-posta adresi zaten kayıtlı");
-      } else {
-        toast.error("Kayıt olurken bir hata oluştu");
-      }
+    if (!signupRole) {
+      toast.error("Lütfen bir rol seçin");
       return;
     }
 
-    toast.success("Hesap başarıyla oluşturuldu! Giriş yapabilirsiniz.");
-    navigate("/");
+    setLoading(true);
+    try {
+      console.log("Starting signup process...");
+      const { data, error } = await signUp(signupEmail, signupPassword, signupName, signupRole);
+      
+      console.log("Signup completed:", { data: !!data, error: error?.message });
+      
+      if (error) {
+        console.error("Signup error:", error);
+        console.error("Full error object:", JSON.stringify(error, null, 2));
+        
+        let errorMessage = "Kayıt olurken bir hata oluştu";
+        
+        if (error.message?.includes("already registered") || error.message?.includes("already exists") || error.message?.includes("already been registered")) {
+          errorMessage = "Bu e-posta adresi zaten kayıtlı";
+        } else if (error.message?.includes("user_roles") || error.message?.includes("role") || error.message?.includes("permission denied")) {
+          errorMessage = `Rol eklenirken hata: ${error.message}`;
+        } else if (error.message?.includes("policy") || error.message?.includes("permission") || error.message?.includes("RLS")) {
+          errorMessage = `İzin hatası: ${error.message}. Lütfen Supabase SQL Editor'de INSERT politikasını kontrol edin.`;
+        } else if (error.message?.includes("relation") || error.message?.includes("does not exist")) {
+          errorMessage = "Veritabanı tablosu bulunamadı. Lütfen Supabase SQL'i çalıştırdığınızdan emin olun.";
+        } else if (error.message?.includes("Failed to fetch") || error.message?.includes("fetch")) {
+          errorMessage = "Sunucuya bağlanılamadı. Lütfen internet bağlantınızı ve Supabase ayarlarını kontrol edin. Development server'ı yeniden başlatmayı deneyin.";
+        } else {
+          errorMessage = `Hata: ${error.message || "Bilinmeyen hata"}`;
+        }
+        
+        toast.error(errorMessage);
+        setLoading(false);
+        return;
+      }
+
+      // Check if email confirmation is required
+      if (data.user && !data.session) {
+        toast.success("Kayıt başarılı! Lütfen e-postanızı kontrol edin ve hesabınızı doğrulayın.");
+        setLoading(false);
+        // Switch to login tab
+        setActiveTab("login");
+        setSignupEmail("");
+        setSignupPassword("");
+        setSignupName("");
+        return;
+      }
+
+      // If session exists, user is logged in
+      if (data.session) {
+        toast.success("Hesap başarıyla oluşturuldu!");
+        navigate("/");
+      } else {
+        toast.success("Kayıt başarılı! Giriş yapabilirsiniz.");
+        setActiveTab("login");
+        setLoginEmail(signupEmail);
+        setSignupEmail("");
+        setSignupPassword("");
+        setSignupName("");
+      }
+    } catch (err) {
+      console.error("Unexpected signup error:", err);
+      toast.error("Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -111,6 +164,7 @@ export default function Auth() {
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="login-email"
+                      name="login-email"
                       type="email"
                       placeholder="ornek@email.com"
                       value={loginEmail}
@@ -127,6 +181,7 @@ export default function Auth() {
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="login-password"
+                      name="login-password"
                       type="password"
                       placeholder="••••••••"
                       value={loginPassword}
@@ -152,6 +207,7 @@ export default function Auth() {
                     <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="signup-name"
+                      name="signup-name"
                       type="text"
                       placeholder="Ahmet Yılmaz"
                       value={signupName}
@@ -168,6 +224,7 @@ export default function Auth() {
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="signup-email"
+                      name="signup-email"
                       type="email"
                       placeholder="ornek@email.com"
                       value={signupEmail}
@@ -184,6 +241,7 @@ export default function Auth() {
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
                       id="signup-password"
+                      name="signup-password"
                       type="password"
                       placeholder="En az 6 karakter"
                       value={signupPassword}
@@ -193,6 +251,30 @@ export default function Auth() {
                       required
                     />
                   </div>
+                </div>
+
+                <div className="space-y-3">
+                  <Label id="signup-role-label" htmlFor="signup-role">Rol Seçin</Label>
+                  <RadioGroup 
+                    id="signup-role"
+                    name="signup-role"
+                    value={signupRole} 
+                    onValueChange={(value) => setSignupRole(value as AppRole)}
+                    aria-labelledby="signup-role-label"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="teacher" id="role-teacher" name="signup-role" />
+                      <Label htmlFor="role-teacher" className="font-normal cursor-pointer">
+                        Öğretmen
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="parent" id="role-parent" name="signup-role" />
+                      <Label htmlFor="role-parent" className="font-normal cursor-pointer">
+                        Veli
+                      </Label>
+                    </div>
+                  </RadioGroup>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={loading}>

@@ -5,13 +5,38 @@ import type { Database } from './types';
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
+// Check if environment variables are set
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  const errorMsg = "Supabase environment variables are missing! Please check your .env file.";
+  console.error(errorMsg);
+  console.error("VITE_SUPABASE_URL:", SUPABASE_URL ? "✓ Set" : "✗ Missing");
+  console.error("VITE_SUPABASE_PUBLISHABLE_KEY:", SUPABASE_PUBLISHABLE_KEY ? "✓ Set" : "✗ Missing");
+  console.error("Make sure to restart the development server after creating/updating .env file!");
+}
+
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: {
-    storage: localStorage,
-    persistSession: true,
-    autoRefreshToken: true,
+export const supabase = createClient<Database>(
+  SUPABASE_URL || "https://placeholder.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY || "placeholder-key",
+  {
+    auth: {
+      storage: localStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+    }
   }
-});
+);
+
+// Log connection status
+if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY) {
+  console.log("✅ Supabase client initialized:", {
+    url: `${SUPABASE_URL.substring(0, 30)}...`,
+    key: "✓ Set"
+  });
+} else {
+  console.error("❌ Supabase client initialized with placeholder values!");
+  console.error("⚠️  Lütfen development server'ı yeniden başlatın: npm run dev");
+  console.error("⚠️  .env dosyasının proje kök dizininde olduğundan emin olun");
+}
