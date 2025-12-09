@@ -140,11 +140,13 @@ export default function Auth() {
       
       <Card className="w-full max-w-md glass-card animate-slide-up">
         <CardHeader className="text-center pb-2">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mb-4">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary via-purple-600 to-accent flex items-center justify-center mb-4 shadow-lg animate-pulse">
             <GraduationCap className="w-8 h-8 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl font-display">Özel Ders Takip</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-2xl font-display bg-gradient-to-r from-primary via-purple-600 to-accent bg-clip-text text-transparent">
+            Özel Ders Takip
+          </CardTitle>
+          <CardDescription className="text-base">
             Öğrencilerinizi ve derslerinizi kolayca yönetin
           </CardDescription>
         </CardHeader>

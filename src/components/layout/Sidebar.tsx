@@ -57,14 +57,14 @@ export function Sidebar({ isTeacher }: SidebarProps) {
     <>
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 py-6 border-b border-sidebar-border">
-        <div className="w-10 h-10 rounded-xl bg-sidebar-primary flex items-center justify-center">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sidebar-primary via-purple-600 to-accent flex items-center justify-center shadow-lg">
           <GraduationCap className="w-6 h-6 text-sidebar-primary-foreground" />
         </div>
         <div>
-          <h1 className="font-display font-bold text-lg text-sidebar-foreground">
+          <h1 className="font-display font-bold text-lg bg-gradient-to-r from-sidebar-primary via-purple-400 to-accent bg-clip-text text-transparent">
             Özel Ders
           </h1>
-          <p className="text-xs text-sidebar-foreground/60">Takip Sistemi</p>
+          <p className="text-xs text-sidebar-foreground/70">Takip Sistemi</p>
         </div>
       </div>
 

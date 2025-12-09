@@ -9,12 +9,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: "bg-gradient-to-r from-primary via-purple-600 to-accent text-primary-foreground hover:from-primary/90 hover:via-purple-600/90 hover:to-accent/90 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-lg hover:shadow-xl transition-all duration-300",
+        outline: "border-2 border-primary/30 bg-background hover:bg-gradient-to-r hover:from-primary/10 hover:to-accent/10 hover:border-primary/60 transition-all duration-300",
+        secondary: "bg-gradient-to-r from-secondary to-muted text-secondary-foreground hover:from-secondary/90 hover:to-muted/90 shadow-md hover:shadow-lg transition-all duration-300",
+        ghost: "hover:bg-gradient-to-r hover:from-primary/10 hover:to-accent/10 hover:text-primary transition-all duration-300",
+        link: "text-primary underline-offset-4 hover:underline hover:text-accent transition-colors",
       },
       size: {
         default: "h-10 px-4 py-2",
