@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, BookOpen, ClipboardList, MessageSquare, School, User, Plus, Loader2 } from "lucide-react";
 import type { Student, Lesson, Homework } from "@/types/database";
+import { EditStudentDialog } from "@/components/students/EditStudentDialog";
 
 export default function StudentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -24,6 +25,7 @@ export default function StudentDetailPage() {
   const [homeworks, setHomeworks] = useState<Homework[]>([]);
   const [loading, setLoading] = useState(true);
   const [homeworkDialogOpen, setHomeworkDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -86,6 +88,10 @@ export default function StudentDetailPage() {
     fetchHomeworks();
   };
 
+  const handleStudentUpdated = () => {
+    fetchStudent();
+  };
+
   if (loading) {
     return (
       <DashboardLayout>
@@ -116,15 +122,25 @@ export default function StudentDetailPage() {
 
   return (
     <DashboardLayout>
-      {/* Back Button */}
-      <Button
-        variant="ghost"
-        onClick={() => navigate("/teacher/students")}
-        className="mb-4"
-      >
-        <ArrowLeft className="w-4 h-4 mr-2" />
-        Geri
-      </Button>
+      {/* Back + Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/teacher/students")}
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Geri
+        </Button>
+
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setEditDialogOpen(true)}>
+            Öğrenci Bilgilerini Düzenle
+          </Button>
+          <Button onClick={() => setHomeworkDialogOpen(true)}>
+            Yeni Ödev Ekle
+          </Button>
+        </div>
+      </div>
 
       {/* Student Info Card */}
       <Card className="mb-6">
@@ -285,6 +301,12 @@ export default function StudentDetailPage() {
         onOpenChange={setHomeworkDialogOpen}
         studentId={student.id}
         onSuccess={fetchHomeworks}
+      />
+      <EditStudentDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        student={student}
+        onSuccess={handleStudentUpdated}
       />
     </DashboardLayout>
   );
