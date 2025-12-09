@@ -130,6 +130,21 @@ export async function signUp(email: string, password: string, fullName: string, 
   return { data, error };
 }
 
+export async function resetPassword(email: string) {
+  const redirectUrl = `${window.location.origin}/auth/reset-password`;
+  const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: redirectUrl,
+  });
+  return { data, error };
+}
+
+export async function updatePassword(newPassword: string) {
+  const { data, error } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+  return { data, error };
+}
+
 export async function signOut() {
   const { error } = await supabase.auth.signOut();
   return { error };

@@ -7,9 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { MathBackground } from "@/components/ui/MathBackground";
-import { signIn, signUp, type AppRole } from "@/lib/auth";
+import { signIn, signUp, resetPassword, type AppRole } from "@/lib/auth";
 import { toast } from "sonner";
 import { Loader2, GraduationCap, Mail, Lock, User } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -25,6 +26,11 @@ export default function Auth() {
   const [signupPassword, setSignupPassword] = useState("");
   const [signupName, setSignupName] = useState("");
   const [signupRole, setSignupRole] = useState<AppRole>("parent");
+  
+  // Password reset
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+  const [showResetForm, setShowResetForm] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,6 +56,28 @@ export default function Auth() {
 
     toast.success("Başarıyla giriş yapıldı");
     navigate("/");
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!resetEmail.trim()) {
+      toast.error("Lütfen e-posta adresinizi girin");
+      return;
+    }
+
+    setResetLoading(true);
+    const { error } = await resetPassword(resetEmail);
+    setResetLoading(false);
+
+    if (error) {
+      toast.error("Şifre sıfırlama e-postası gönderilirken bir hata oluştu");
+      return;
+    }
+
+    toast.success("Şifre sıfırlama linki e-postanıza gönderildi!");
+    setShowResetForm(false);
+    setResetEmail("");
   };
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -194,11 +222,62 @@ export default function Auth() {
                   </div>
                 </div>
 
+                <div className="flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowResetForm(true)}
+                    className="text-sm text-primary hover:underline"
+                  >
+                    Şifremi unuttum
+                  </button>
+                </div>
+
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Giriş Yap
                 </Button>
               </form>
+
+              {showResetForm && (
+                <div className="mt-4 p-4 bg-muted/50 rounded-lg border border-border">
+                  <h3 className="text-sm font-semibold mb-2">Şifre Sıfırlama</h3>
+                  <form onSubmit={handleResetPassword} className="space-y-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="reset-email" className="text-xs">E-posta</Label>
+                      <Input
+                        id="reset-email"
+                        type="email"
+                        placeholder="ornek@email.com"
+                        value={resetEmail}
+                        onChange={(e) => setResetEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        type="submit"
+                        size="sm"
+                        className="flex-1"
+                        disabled={resetLoading}
+                      >
+                        {resetLoading && <Loader2 className="w-3 h-3 mr-2 animate-spin" />}
+                        Gönder
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setShowResetForm(false);
+                          setResetEmail("");
+                        }}
+                      >
+                        İptal
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="signup">
