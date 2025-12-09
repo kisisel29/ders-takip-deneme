@@ -7,6 +7,7 @@ export default function Index() {
   const navigate = useNavigate();
   const { user, role, loading } = useAuth();
   const [retryingRole, setRetryingRole] = React.useState(false);
+  const [retryCount, setRetryCount] = React.useState(0);
   const { refreshProfile } = useAuth();
 
   useEffect(() => {
@@ -19,9 +20,24 @@ export default function Index() {
 
     // If role henüz gelmediyse tekrar profili yenilemeyi dene
     if (!role) {
+      // Maximum 3 deneme yap, sonra auth'a yönlendir
+      if (retryCount >= 3) {
+        console.error("Role yüklenemedi, auth sayfasına yönlendiriliyor");
+        navigate("/auth");
+        return;
+      }
+
       if (!retryingRole) {
         setRetryingRole(true);
-        refreshProfile().finally(() => setRetryingRole(false));
+        setRetryCount(prev => prev + 1);
+        refreshProfile()
+          .then(() => {
+            // Role yüklendikten sonra kısa bir bekleme
+            setTimeout(() => setRetryingRole(false), 500);
+          })
+          .catch(() => {
+            setRetryingRole(false);
+          });
       }
       return; // rol gelene kadar bekle
     }
@@ -32,7 +48,7 @@ export default function Index() {
     } else if (role === "parent") {
       navigate("/parent");
     }
-  }, [user, role, loading, navigate, retryingRole, refreshProfile]);
+  }, [user, role, loading, navigate, retryingRole, refreshProfile, retryCount]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
