@@ -222,11 +222,11 @@ export default function Auth() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end">
+                <div className="flex items-center justify-end -mt-2 mb-2">
                   <button
                     type="button"
                     onClick={() => setShowResetForm(true)}
-                    className="text-sm text-primary hover:underline"
+                    className="text-sm font-medium text-primary hover:text-accent transition-colors hover:underline"
                   >
                     Şifremi unuttum
                   </button>
