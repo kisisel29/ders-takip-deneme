@@ -57,40 +57,63 @@ export function AddStudentDialog({ open, onOpenChange, onSuccess }: AddStudentDi
   const fetchParents = async () => {
     setLoadingParents(true);
     try {
-      // Get all users with parent role
-      const { data: roleData, error: roleError } = await supabase
-        .from("user_roles")
-        .select("user_id")
-        .eq("role", "parent");
-
-      if (roleError) {
-        console.error("Error fetching parent roles:", roleError);
-        setLoadingParents(false);
-        return;
-      }
-
-      if (!roleData || roleData.length === 0) {
-        setParents([]);
-        setLoadingParents(false);
-        return;
-      }
-
-      const parentIds = roleData.map((r) => r.user_id);
-
-      // Get profiles for these users
+      // Use a more efficient query with JOIN through profiles table
       const { data: profilesData, error: profilesError } = await supabase
         .from("profiles")
-        .select("id, full_name")
-        .in("id", parentIds)
+        .select(`
+          id,
+          full_name,
+          user_roles!inner(role)
+        `)
+        .eq("user_roles.role", "parent")
         .order("full_name");
 
       if (profilesError) {
         console.error("Error fetching parent profiles:", profilesError);
+        // Fallback: try the old method
+        const { data: roleData, error: roleError } = await supabase
+          .from("user_roles")
+          .select("user_id")
+          .eq("role", "parent");
+
+        if (roleError) {
+          console.error("Error fetching parent roles (fallback):", roleError);
+          setLoadingParents(false);
+          return;
+        }
+
+        if (!roleData || roleData.length === 0) {
+          setParents([]);
+          setLoadingParents(false);
+          return;
+        }
+
+        const parentIds = roleData.map((r) => r.user_id);
+        const { data: fallbackProfiles, error: fallbackError } = await supabase
+          .from("profiles")
+          .select("id, full_name")
+          .in("id", parentIds)
+          .order("full_name");
+
+        if (fallbackError) {
+          console.error("Error fetching parent profiles (fallback):", fallbackError);
+          setLoadingParents(false);
+          return;
+        }
+
+        setParents(fallbackProfiles || []);
         setLoadingParents(false);
         return;
       }
 
-      setParents(profilesData || []);
+      // Transform the data if needed
+      const parentsList = (profilesData || []).map((p: any) => ({
+        id: p.id,
+        full_name: p.full_name,
+      }));
+
+      console.log("Fetched parents:", parentsList);
+      setParents(parentsList);
     } catch (error) {
       console.error("Error fetching parents:", error);
     } finally {
