@@ -181,15 +181,15 @@ export function EditStudentDialog({ open, onOpenChange, student, onSuccess }: Ed
           <div className="space-y-2">
             <Label htmlFor="parent_id">Veli</Label>
             <Select
-              value={formData.parent_id}
-              onValueChange={(value) => setFormData({ ...formData, parent_id: value })}
+              value={formData.parent_id || "none"}
+              onValueChange={(value) => setFormData({ ...formData, parent_id: value === "none" ? "" : value })}
               disabled={loadingParents}
             >
               <SelectTrigger id="parent_id">
                 <SelectValue placeholder={loadingParents ? "Yükleniyor..." : "Veli seçin (opsiyonel)"} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Veli seçilmedi</SelectItem>
+                <SelectItem value="none">Veli seçilmedi</SelectItem>
                 {parents.map((parent) => (
                   <SelectItem key={parent.id} value={parent.id}>
                     {parent.full_name || "İsimsiz Veli"}
