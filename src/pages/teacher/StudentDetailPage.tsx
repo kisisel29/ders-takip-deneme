@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { ArrowLeft, BookOpen, ClipboardList, MessageSquare, School, User, Plus, Loader2 } from "lucide-react";
 import type { Student, Lesson, Homework } from "@/types/database";
 import { EditStudentDialog } from "@/components/students/EditStudentDialog";
@@ -28,59 +29,92 @@ export default function StudentDetailPage() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   useEffect(() => {
-    if (id) {
-      fetchStudent();
-      fetchLessons();
-      fetchHomeworks();
+    if (!id) {
+      console.error("Student ID is missing");
+      setLoading(false);
+      return;
     }
+    
+    fetchStudent();
+    fetchLessons();
+    fetchHomeworks();
   }, [id]);
 
   const fetchStudent = async () => {
-    const { data, error } = await supabase
-      .from("students")
-      .select("*")
-      .eq("id", id)
-      .single();
-
-    setLoading(false);
-
-    if (error) {
-      console.error("Error fetching student:", error);
+    if (!id) {
+      setLoading(false);
       return;
     }
 
-    setStudent(data);
+    try {
+      const { data, error } = await supabase
+        .from("students")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      setLoading(false);
+
+      if (error) {
+        console.error("Error fetching student:", error);
+        toast.error("Öğrenci bilgileri yüklenirken bir hata oluştu");
+        return;
+      }
+
+      if (!data) {
+        console.error("Student not found");
+        return;
+      }
+
+      setStudent(data);
+    } catch (err) {
+      console.error("Exception fetching student:", err);
+      setLoading(false);
+      toast.error("Beklenmeyen bir hata oluştu");
+    }
   };
 
   const fetchLessons = async () => {
-    const { data, error } = await supabase
-      .from("lessons")
-      .select("*")
-      .eq("student_id", id)
-      .order("lesson_date", { ascending: false })
-      .order("start_time", { ascending: false });
+    if (!id) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from("lessons")
+        .select("*")
+        .eq("student_id", id)
+        .order("lesson_date", { ascending: false })
+        .order("start_time", { ascending: false });
 
-    if (error) {
-      console.error("Error fetching lessons:", error);
-      return;
+      if (error) {
+        console.error("Error fetching lessons:", error);
+        return;
+      }
+
+      setLessons(data || []);
+    } catch (err) {
+      console.error("Exception fetching lessons:", err);
     }
-
-    setLessons(data || []);
   };
 
   const fetchHomeworks = async () => {
-    const { data, error } = await supabase
-      .from("homeworks")
-      .select("*")
-      .eq("student_id", id)
-      .order("assigned_at", { ascending: false });
+    if (!id) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from("homeworks")
+        .select("*")
+        .eq("student_id", id)
+        .order("assigned_at", { ascending: false });
 
-    if (error) {
-      console.error("Error fetching homeworks:", error);
-      return;
+      if (error) {
+        console.error("Error fetching homeworks:", error);
+        return;
+      }
+
+      setHomeworks(data || []);
+    } catch (err) {
+      console.error("Exception fetching homeworks:", err);
     }
-
-    setHomeworks(data || []);
   };
 
   const handleDataUpdate = () => {
