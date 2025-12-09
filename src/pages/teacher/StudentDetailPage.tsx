@@ -41,9 +41,22 @@ export default function StudentDetailPage() {
     setHomeworks([]);
     setLoading(true);
     
+    // Timeout fallback - if loading takes too long, show error
+    const timeoutId = setTimeout(() => {
+      if (loading && !student) {
+        console.error("Timeout: Student fetch took too long");
+        setLoading(false);
+        toast.error("Öğrenci bilgileri yüklenirken zaman aşımı oluştu");
+      }
+    }, 10000); // 10 seconds
+    
     fetchStudent();
     fetchLessons();
     fetchHomeworks();
+    
+    return () => {
+      clearTimeout(timeoutId);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -141,25 +154,28 @@ export default function StudentDetailPage() {
     fetchStudent();
   };
 
-  console.log("StudentDetailPage render:", { loading, student: !!student, id });
+  console.log("StudentDetailPage render:", { loading, student: !!student, id, studentData: student });
 
+  // Always show something, even if loading
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <p className="ml-3 text-muted-foreground">Yükleniyor...</p>
+        <div className="flex flex-col items-center justify-center py-12 min-h-[400px]">
+          <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+          <p className="text-muted-foreground">Öğrenci bilgileri yükleniyor...</p>
+          <p className="text-xs text-muted-foreground mt-2">ID: {id}</p>
         </div>
       </DashboardLayout>
     );
   }
 
+  // Show error state if student not found
   if (!student) {
     return (
       <DashboardLayout>
-        <div className="text-center py-12">
-          <p className="text-muted-foreground mb-4">Öğrenci bulunamadı</p>
-          <p className="text-xs text-muted-foreground mb-4">ID: {id}</p>
+        <div className="text-center py-12 min-h-[400px] flex flex-col items-center justify-center">
+          <p className="text-lg font-semibold text-foreground mb-2">Öğrenci bulunamadı</p>
+          <p className="text-sm text-muted-foreground mb-4">ID: {id}</p>
           <Button variant="outline" onClick={() => navigate("/teacher/students")}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             Öğrenci Listesine Dön
@@ -175,6 +191,13 @@ export default function StudentDetailPage() {
 
   return (
     <DashboardLayout>
+      {/* Debug info - remove in production */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="mb-2 p-2 bg-muted/50 rounded text-xs">
+          Debug: Student loaded - {student.first_name} {student.last_name}
+        </div>
+      )}
+      
       {/* Back + Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <Button
