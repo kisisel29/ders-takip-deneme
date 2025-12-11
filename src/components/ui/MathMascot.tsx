@@ -1,10 +1,57 @@
-import React from "react";
+import React, { useMemo } from "react";
 
 interface MathMascotProps {
   message?: string;
 }
 
-export function MathMascot({ message = "Bugünün sorusu: Düzenli takip, düzenli başarı!" }: MathMascotProps) {
+// Her gün farklı matematik soruları ve motivasyon mesajları
+const dailyQuestions = [
+  "Bugünün sorusu: Düzenli takip, düzenli başarı! 📚",
+  "Bugünün sorusu: 2 + 2 = ? (Cevap: Başarı!) ✨",
+  "Bugünün sorusu: Her ders bir adım, her ödev bir kazanım! 🎯",
+  "Bugünün sorusu: x² + y² = ? (Cevap: Başarı formülü!) 📐",
+  "Bugünün sorusu: Sabır + Çalışma = Başarı! 💪",
+  "Bugünün sorusu: π sayısı sonsuz, başarılarınız da öyle! ∞",
+  "Bugünün sorusu: Her problem bir çözüm, her çözüm bir öğrenme! 🧮",
+  "Bugünün sorusu: Matematik = Mantık + Pratik! 🎓",
+  "Bugünün sorusu: Bugün öğrendikleriniz, yarının temelidir! 🌟",
+  "Bugünün sorusu: 1 gün çalışma = 1 adım ileri! 🚀",
+  "Bugünün sorusu: Hatalar öğrenmenin bir parçasıdır! 💡",
+  "Bugünün sorusu: Zor sorular = Güçlü beyin! 🧠",
+  "Bugünün sorusu: Her ders bir yatırım, her ödev bir kazanç! 💰",
+  "Bugünün sorusu: Matematik hayatın dilidir! 🌍",
+  "Bugünün sorusu: Sabırla çalışan, başarıya ulaşır! ⏰",
+  "Bugünün sorusu: Küçük adımlar, büyük sonuçlar! 👣",
+  "Bugünün sorusu: Öğrenmek asla geç değildir! ⏳",
+  "Bugünün sorusu: Her soru bir fırsat, her çözüm bir zafer! 🏆",
+  "Bugünün sorusu: Matematik = Eğlence + Öğrenme! 🎉",
+  "Bugünün sorusu: Düzenli çalışma = Sürekli gelişim! 📈",
+  "Bugünün sorusu: Bugün yapılanlar, yarının başarısıdır! 🌅",
+  "Bugünün sorusu: Her deneme bir deneyim, her deneyim bir ders! 📖",
+  "Bugünün sorusu: Matematik zihni güçlendirir! 💪",
+  "Bugünün sorusu: Öğrenmek için asla geç değil! 🎓",
+  "Bugünün sorusu: Her ders bir hazine, her ödev bir mücevher! 💎",
+  "Bugünün sorusu: Sabır + Azim = Başarı! 🎯",
+  "Bugünün sorusu: Matematik = Mantık + Yaratıcılık! 🎨",
+  "Bugünün sorusu: Her soru bir bulmaca, her çözüm bir zafer! 🧩",
+  "Bugünün sorusu: Öğrenmek için en iyi zaman şimdi! ⚡",
+  "Bugünün sorusu: Düzenli takip = Sürekli başarı! 📊",
+  "Bugünün sorusu: Her gün yeni bir şey öğren! 🌱",
+];
+
+// Bugünün tarihine göre deterministik bir soru seç
+function getTodaysQuestion(): string {
+  const today = new Date();
+  const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / 86400000);
+  const index = dayOfYear % dailyQuestions.length;
+  return dailyQuestions[index];
+}
+
+export function MathMascot({ message }: MathMascotProps) {
+  const todaysQuestion = useMemo(() => {
+    return message || getTodaysQuestion();
+  }, [message]);
+
   return (
     <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-teal-50 to-yellow-50 rounded-2xl border-2 border-teal-300/50 shadow-lg">
       {/* Robot mascot */}
@@ -37,7 +84,7 @@ export function MathMascot({ message = "Bugünün sorusu: Düzenli takip, düzen
       {/* Message */}
       <div className="flex-1">
         <p className="text-sm font-semibold text-teal-900 leading-relaxed">
-          {message}
+          {todaysQuestion}
         </p>
       </div>
       
