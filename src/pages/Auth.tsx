@@ -163,35 +163,79 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
       <MathBackground />
       
-      <Card className="w-full max-w-md glass-card animate-slide-up">
-        <CardHeader className="text-center pb-2">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-primary via-purple-600 to-accent flex items-center justify-center mb-4 shadow-lg animate-pulse">
-            <GraduationCap className="w-8 h-8 text-primary-foreground" />
+      {/* Floating math symbols around the card - decorative */}
+      <div className="absolute top-20 left-10 w-16 h-16 text-primary/20 animate-pulse pointer-events-none hidden md:block">
+        <svg viewBox="0 0 100 100" fill="currentColor">
+          <text x="50" y="60" fontSize="64" textAnchor="middle" fontWeight="bold">π</text>
+        </svg>
+      </div>
+      <div className="absolute bottom-20 right-10 w-14 h-14 text-accent/20 animate-pulse pointer-events-none hidden md:block" style={{ animationDelay: '0.5s' }}>
+        <svg viewBox="0 0 100 100" fill="currentColor">
+          <text x="50" y="60" fontSize="56" textAnchor="middle" fontWeight="bold">∑</text>
+        </svg>
+      </div>
+      <div className="absolute top-1/2 right-20 w-12 h-12 text-primary/15 pointer-events-none hidden lg:block">
+        <svg viewBox="0 0 100 100" fill="currentColor">
+          <text x="50" y="60" fontSize="48" textAnchor="middle" fontWeight="bold">∫</text>
+        </svg>
+      </div>
+      <div className="absolute top-1/3 left-20 w-10 h-10 text-accent/15 pointer-events-none hidden lg:block">
+        <svg viewBox="0 0 100 100" fill="currentColor">
+          <text x="50" y="60" fontSize="40" textAnchor="middle" fontWeight="bold">√</text>
+        </svg>
+      </div>
+      
+      <Card className="w-full max-w-lg glass-card animate-slide-up relative z-10 border-2 border-primary/25 shadow-2xl">
+        <CardHeader className="text-center pb-4 px-8 pt-8">
+          {/* Logo with math theme */}
+          <div className="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-primary via-purple-600 to-accent flex items-center justify-center mb-6 shadow-xl transform hover:scale-105 transition-transform duration-300">
+            <GraduationCap className="w-10 h-10 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl font-display bg-gradient-to-r from-primary via-purple-600 to-accent bg-clip-text text-transparent">
+          
+          {/* Brand name with strong gradient */}
+          <CardTitle className="text-3xl lg:text-4xl font-display font-bold mb-2 math-title">
             Özel Ders Takip
           </CardTitle>
-          <CardDescription className="text-base">
+          
+          {/* Slogan */}
+          <CardDescription className="text-base text-muted-foreground font-medium">
             Öğrencilerinizi ve derslerinizi kolayca yönetin
           </CardDescription>
+          
+          {/* Small math formula decoration */}
+          <div className="mt-4 text-xs font-mono text-primary/40">
+            f(x) = ∫g(x)dx
+          </div>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="px-8 pb-8">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="login">Giriş Yap</TabsTrigger>
-              <TabsTrigger value="signup">Kayıt Ol</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 mb-8 bg-muted/50 p-1 rounded-xl border-2 border-primary/10">
+              <TabsTrigger 
+                value="login" 
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg font-semibold transition-all duration-300 hover:scale-105"
+              >
+                Giriş Yap
+              </TabsTrigger>
+              <TabsTrigger 
+                value="signup"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-lg font-semibold transition-all duration-300 hover:scale-105"
+              >
+                Kayıt Ol
+              </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="login">
-              <form onSubmit={handleLogin} className="space-y-4">
+            <TabsContent value="login" className="space-y-6">
+              <form onSubmit={handleLogin} className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="login-email">E-posta</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Label htmlFor="login-email" className="text-sm font-semibold text-foreground">
+                    E-posta
+                  </Label>
+                  <div className="relative group">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/60 group-focus-within:text-primary transition-colors z-10" />
                     <Input
                       id="login-email"
                       name="login-email"
@@ -199,16 +243,18 @@ export default function Auth() {
                       placeholder="ornek@email.com"
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      className="pl-10"
+                      className="pl-12 h-12 border-2 border-primary/20 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300 hover:border-primary/30 bg-background font-medium"
                       required
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="login-password">Şifre</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Label htmlFor="login-password" className="text-sm font-semibold text-foreground">
+                    Şifre
+                  </Label>
+                  <div className="relative group">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/60 group-focus-within:text-primary transition-colors z-10" />
                     <Input
                       id="login-password"
                       name="login-password"
@@ -216,13 +262,13 @@ export default function Auth() {
                       placeholder="••••••••"
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
-                      className="pl-10"
+                      className="pl-12 h-12 border-2 border-primary/20 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300 hover:border-primary/30 bg-background font-medium"
                       required
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end -mt-2 mb-2">
+                <div className="flex items-center justify-end -mt-1 mb-1">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -230,47 +276,56 @@ export default function Auth() {
                       e.stopPropagation();
                       setShowResetForm(true);
                     }}
-                    className="text-sm font-medium text-primary hover:text-accent transition-colors hover:underline"
+                    className="text-sm font-semibold text-primary hover:text-accent transition-all duration-300 hover:underline hover:scale-105"
                   >
                     Şifremi unuttum
                   </button>
                 </div>
 
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                <Button 
+                  type="submit" 
+                  className="w-full h-12 text-base font-bold bg-gradient-to-r from-primary via-purple-600 to-accent hover:from-primary/90 hover:via-purple-600/90 hover:to-accent/90 shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300" 
+                  disabled={loading}
+                >
+                  {loading && <Loader2 className="w-5 h-5 mr-2 animate-spin" />}
                   Giriş Yap
                 </Button>
               </form>
 
               {showResetForm && (
-                <div className="mt-4 p-4 bg-muted/50 rounded-lg border border-border">
-                  <h3 className="text-sm font-semibold mb-2">Şifre Sıfırlama</h3>
-                  <form onSubmit={handleResetPassword} className="space-y-3">
+                <div className="mt-6 p-5 bg-gradient-to-br from-muted/80 to-muted/50 rounded-xl border-2 border-primary/20 shadow-lg">
+                  <h3 className="text-base font-bold text-foreground mb-3 flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-primary" />
+                    Şifre Sıfırlama
+                  </h3>
+                  <form onSubmit={handleResetPassword} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="reset-email" className="text-xs">E-posta</Label>
+                      <Label htmlFor="reset-email" className="text-sm font-semibold">E-posta</Label>
                       <Input
                         id="reset-email"
                         type="email"
                         placeholder="ornek@email.com"
                         value={resetEmail}
                         onChange={(e) => setResetEmail(e.target.value)}
+                        className="h-11 border-2 border-primary/20 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                         required
                       />
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-3">
                       <Button
                         type="submit"
                         size="sm"
-                        className="flex-1"
+                        className="flex-1 h-10 font-semibold bg-primary hover:bg-primary/90 shadow-md hover:shadow-lg transition-all"
                         disabled={resetLoading}
                       >
-                        {resetLoading && <Loader2 className="w-3 h-3 mr-2 animate-spin" />}
+                        {resetLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                         Gönder
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="h-10 font-semibold border-2 hover:bg-muted transition-all"
                         onClick={() => {
                           setShowResetForm(false);
                           setResetEmail("");
@@ -284,12 +339,14 @@ export default function Auth() {
               )}
             </TabsContent>
 
-            <TabsContent value="signup">
-              <form onSubmit={handleSignup} className="space-y-4">
+            <TabsContent value="signup" className="space-y-6">
+              <form onSubmit={handleSignup} className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="signup-name">Ad Soyad</Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Label htmlFor="signup-name" className="text-sm font-semibold text-foreground">
+                    Ad Soyad
+                  </Label>
+                  <div className="relative group">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/60 group-focus-within:text-primary transition-colors z-10" />
                     <Input
                       id="signup-name"
                       name="signup-name"
@@ -297,16 +354,18 @@ export default function Auth() {
                       placeholder="Ahmet Yılmaz"
                       value={signupName}
                       onChange={(e) => setSignupName(e.target.value)}
-                      className="pl-10"
+                      className="pl-12 h-12 border-2 border-primary/20 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300 hover:border-primary/30 bg-background font-medium"
                       required
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">E-posta</Label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Label htmlFor="signup-email" className="text-sm font-semibold text-foreground">
+                    E-posta
+                  </Label>
+                  <div className="relative group">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/60 group-focus-within:text-primary transition-colors z-10" />
                     <Input
                       id="signup-email"
                       name="signup-email"
@@ -314,16 +373,18 @@ export default function Auth() {
                       placeholder="ornek@email.com"
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
-                      className="pl-10"
+                      className="pl-12 h-12 border-2 border-primary/20 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300 hover:border-primary/30 bg-background font-medium"
                       required
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">Şifre</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Label htmlFor="signup-password" className="text-sm font-semibold text-foreground">
+                    Şifre
+                  </Label>
+                  <div className="relative group">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-primary/60 group-focus-within:text-primary transition-colors z-10" />
                     <Input
                       id="signup-password"
                       name="signup-password"
@@ -331,7 +392,7 @@ export default function Auth() {
                       placeholder="En az 6 karakter"
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
-                      className="pl-10"
+                      className="pl-12 h-12 border-2 border-primary/20 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300 hover:border-primary/30 bg-background font-medium"
                       minLength={6}
                       required
                     />
@@ -339,31 +400,38 @@ export default function Auth() {
                 </div>
 
                 <div className="space-y-3">
-                  <Label id="signup-role-label" htmlFor="signup-role">Rol Seçin</Label>
+                  <Label id="signup-role-label" htmlFor="signup-role" className="text-sm font-semibold text-foreground">
+                    Rol Seçin
+                  </Label>
                   <RadioGroup 
                     id="signup-role"
                     name="signup-role"
                     value={signupRole} 
                     onValueChange={(value) => setSignupRole(value as AppRole)}
                     aria-labelledby="signup-role-label"
+                    className="space-y-3 p-4 bg-muted/30 rounded-xl border-2 border-primary/10"
                   >
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="teacher" id="role-teacher" name="signup-role" />
-                      <Label htmlFor="role-teacher" className="font-normal cursor-pointer">
+                    <div className="flex items-center space-x-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
+                      <RadioGroupItem value="teacher" id="role-teacher" name="signup-role" className="border-2 border-primary/30 data-[state=checked]:border-primary" />
+                      <Label htmlFor="role-teacher" className="font-semibold cursor-pointer text-foreground">
                         Öğretmen
                       </Label>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="parent" id="role-parent" name="signup-role" />
-                      <Label htmlFor="role-parent" className="font-normal cursor-pointer">
+                    <div className="flex items-center space-x-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
+                      <RadioGroupItem value="parent" id="role-parent" name="signup-role" className="border-2 border-primary/30 data-[state=checked]:border-primary" />
+                      <Label htmlFor="role-parent" className="font-semibold cursor-pointer text-foreground">
                         Veli
                       </Label>
                     </div>
                   </RadioGroup>
                 </div>
 
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                <Button 
+                  type="submit" 
+                  className="w-full h-12 text-base font-bold bg-gradient-to-r from-primary via-purple-600 to-accent hover:from-primary/90 hover:via-purple-600/90 hover:to-accent/90 shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300" 
+                  disabled={loading}
+                >
+                  {loading && <Loader2 className="w-5 h-5 mr-2 animate-spin" />}
                   Kayıt Ol
                 </Button>
               </form>
