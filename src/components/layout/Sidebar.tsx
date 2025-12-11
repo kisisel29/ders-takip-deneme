@@ -30,15 +30,42 @@ export function Sidebar({ isTeacher }: SidebarProps) {
 
   useEffect(() => {
     fetchMessageCount();
+
+    // Realtime subscription for message updates
+    if (profile?.id) {
+      const channel = supabase
+        .channel("sidebar-messages")
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "parent_teacher_messages",
+          },
+          () => {
+            fetchMessageCount();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTeacher, profile?.id]);
 
   const fetchMessageCount = async () => {
     try {
+      if (!profile?.id) {
+        setMessageCount(0);
+        return;
+      }
+
       let studentsQuery = supabase.from("students").select("id").eq("is_active", true);
 
       if (!isTeacher) {
-        studentsQuery = studentsQuery.eq("parent_id", profile?.id || "");
+        studentsQuery = studentsQuery.eq("parent_id", profile.id);
       }
 
       const { data: students, error: studentError } = await studentsQuery;
@@ -48,10 +75,26 @@ export function Sidebar({ isTeacher }: SidebarProps) {
       }
 
       const studentIds = students.map((s) => s.id);
-      const { count, error: messageError } = await supabase
+      
+      // Sadece okunmamış mesajları say (kullanıcının kendi gönderdiği mesajlar hariç)
+      // Önce tüm mesajları al, sonra filtrele (Supabase'in or() syntax'ı karmaşık olabilir)
+      const { data: allMessages, error: messageError } = await supabase
         .from("parent_teacher_messages")
-        .select("id", { count: "exact", head: true })
-        .in("student_id", studentIds);
+        .select("id, sender_profile_id, is_read")
+        .in("student_id", studentIds)
+        .neq("sender_profile_id", profile.id); // Kendi gönderdiği mesajları sayma
+
+      if (messageError) {
+        setMessageCount(0);
+        return;
+      }
+
+      // Sadece okunmamış mesajları say
+      const unreadCount = (allMessages || []).filter(
+        (msg) => msg.is_read === false || msg.is_read === null
+      ).length;
+
+      setMessageCount(unreadCount);
 
       if (messageError || count === null) {
         setMessageCount(0);

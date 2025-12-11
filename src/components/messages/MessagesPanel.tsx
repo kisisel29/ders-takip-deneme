@@ -80,6 +80,23 @@ export function MessagesPanel({ studentId }: MessagesPanelProps) {
     }
 
     setMessages(data || []);
+
+    // Mesajlar görüntülendiğinde, kullanıcının kendi gönderdiği mesajlar hariç, diğer kişinin gönderdiği okunmamış mesajları okundu olarak işaretle
+    if (data && user) {
+      const unreadMessages = data.filter(
+        (msg) => 
+          msg.sender_profile_id !== user.id && 
+          (msg.is_read === false || msg.is_read === null)
+      );
+
+      if (unreadMessages.length > 0) {
+        const messageIds = unreadMessages.map((msg) => msg.id);
+        await supabase
+          .from("parent_teacher_messages")
+          .update({ is_read: true })
+          .in("id", messageIds);
+      }
+    }
   };
 
   const handleSendMessage = async (e: React.FormEvent) => {
