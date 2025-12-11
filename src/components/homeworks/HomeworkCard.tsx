@@ -13,9 +13,10 @@ interface HomeworkCardProps {
   homework: Homework;
   onUpdate?: () => void;
   isTeacher?: boolean;
+  isParent?: boolean;
 }
 
-export function HomeworkCard({ homework, onUpdate, isTeacher = false }: HomeworkCardProps) {
+export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent = false }: HomeworkCardProps) {
   const dueDate = homework.due_at ? parseISO(homework.due_at) : null;
   const isOverdue = dueDate && isPast(dueDate) && !homework.is_completed;
   const isDueToday = dueDate && isToday(dueDate);
@@ -43,8 +44,8 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false }: Homework
     <Card className={`transition-all ${homework.is_completed ? "opacity-70" : ""} ${isOverdue ? "border-destructive/50" : ""}`}>
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          {/* Completion toggle */}
-          {isTeacher && (
+          {/* Completion toggle - Show for both teacher and parent */}
+          {(isTeacher || isParent) && (
             <Button
               variant="ghost"
               size="icon"

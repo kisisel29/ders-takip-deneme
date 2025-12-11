@@ -13,6 +13,7 @@ import StudentDetailPage from "./pages/teacher/StudentDetailPage";
 import TeacherLessonsPage from "./pages/teacher/TeacherLessonsPage";
 import ParentDashboard from "./pages/parent/ParentDashboard";
 import ParentLessonsPage from "./pages/parent/ParentLessonsPage";
+import ParentHomeworksPage from "./pages/parent/ParentHomeworksPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
             {/* Parent Routes */}
             <Route path="/parent" element={<ParentDashboard />} />
             <Route path="/parent/lessons" element={<ParentLessonsPage />} />
+            <Route path="/parent/homeworks" element={<ParentHomeworksPage />} />
             
             {/* 404 */}
             <Route path="*" element={<NotFound />} />
