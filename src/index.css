@@ -16,8 +16,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 10%;
 
-    /* Vibrant blue-purple gradient primary */
-    --primary: 262 80% 50%;
+    /* Vibrant blue-purple gradient primary - more vibrant */
+    --primary: 262 85% 55%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 240 15% 96%;
@@ -26,8 +26,8 @@
     --muted: 240 10% 97%;
     --muted-foreground: 240 5% 45%;
 
-    /* Energetic orange-teal accent */
-    --accent: 20 90% 55%;
+    /* Energetic orange-teal accent - more vibrant */
+    --accent: 20 95% 58%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
@@ -51,15 +51,15 @@
     --math-pattern: 262 80% 50%;
     --math-soft: 240 30% 92%;
 
-    /* Sidebar - modern dark with vibrant gradients */
+    /* Sidebar - modern dark with vibrant gradients - more math-themed */
     --sidebar-background: 240 20% 10%;
     --sidebar-foreground: 240 10% 98%;
-    --sidebar-primary: 262 85% 60%;
+    --sidebar-primary: 262 90% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 15% 22%;
     --sidebar-accent-foreground: 240 10% 98%;
     --sidebar-border: 240 15% 18%;
-    --sidebar-ring: 262 85% 60%;
+    --sidebar-ring: 262 90% 65%;
   }
 
   .dark {
@@ -110,12 +110,13 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     background-image:
-      radial-gradient(circle at 15% 25%, hsl(262 80% 50% / 0.15), transparent 40%),
-      radial-gradient(circle at 85% 15%, hsl(20 90% 55% / 0.12), transparent 35%),
-      radial-gradient(circle at 50% 80%, hsl(199 89% 48% / 0.1), transparent 30%),
-      url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237c3aed' stroke-opacity='0.08' stroke-width='1.5'%3E%3Cpath d='M20 20h60M20 20v60M40 40l40 40M120 20h60M120 20v60M140 40l40 40M20 120h60M20 120v60M40 140l40 40M120 120h60M120 120v60M140 140l40 40M0 100h200M100 0v200'/%3E%3Ccircle cx='50' cy='50' r='8'/%3E%3Ccircle cx='150' cy='50' r='8'/%3E%3Ccircle cx='50' cy='150' r='8'/%3E%3Ccircle cx='150' cy='150' r='8'/%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(circle at 15% 25%, hsl(262 80% 50% / 0.25), transparent 40%),
+      radial-gradient(circle at 85% 15%, hsl(20 90% 55% / 0.20), transparent 35%),
+      radial-gradient(circle at 50% 80%, hsl(199 89% 48% / 0.18), transparent 30%),
+      radial-gradient(circle at 30% 70%, hsl(262 85% 60% / 0.15), transparent 25%),
+      url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237c3aed' stroke-opacity='0.12' stroke-width='2'%3E%3Cpath d='M20 20h60M20 20v60M40 40l40 40M120 20h60M120 20v60M140 40l40 40M20 120h60M20 120v60M40 140l40 40M120 120h60M120 120v60M140 140l40 40M0 100h200M100 0v200'/%3E%3Ccircle cx='50' cy='50' r='8'/%3E%3Ccircle cx='150' cy='50' r='8'/%3E%3Ccircle cx='50' cy='150' r='8'/%3E%3Ccircle cx='150' cy='150' r='8'/%3E%3C/g%3E%3C/svg%3E"),
       linear-gradient(135deg, hsl(var(--background)) 0%, hsl(240 15% 98%) 100%);
-    background-size: auto, auto, auto, 400px 400px, auto;
+    background-size: auto, auto, auto, auto, 400px 400px, auto;
     background-attachment: fixed;
   }
 
@@ -131,25 +132,30 @@
 
   .math-gradient {
     background: linear-gradient(135deg, 
-      hsl(262 80% 50% / 0.08) 0%, 
-      hsl(20 90% 55% / 0.06) 50%,
-      hsl(199 89% 48% / 0.08) 100%);
+      hsl(262 80% 50% / 0.15) 0%, 
+      hsl(20 90% 55% / 0.12) 25%,
+      hsl(199 89% 48% / 0.15) 50%,
+      hsl(262 85% 60% / 0.12) 75%,
+      hsl(20 90% 55% / 0.10) 100%);
   }
 
   .glass-card {
-    @apply bg-card/95 backdrop-blur-md border-2 border-primary/20 shadow-2xl;
+    @apply bg-card/95 backdrop-blur-md border-2 border-primary/30 shadow-2xl;
     background: linear-gradient(135deg, 
       hsl(var(--card) / 0.98) 0%, 
       hsl(var(--card) / 0.95) 100%);
-    box-shadow: 0 8px 32px hsl(var(--primary) / 0.1), 
-                0 2px 8px hsl(var(--accent) / 0.05);
+    box-shadow: 0 8px 32px hsl(var(--primary) / 0.15), 
+                0 2px 8px hsl(var(--accent) / 0.1),
+                0 0 0 1px hsl(var(--primary) / 0.1);
   }
 
   .stat-card {
-    @apply p-4 rounded-xl border-2 border-border/60 shadow-lg transition-all duration-300 hover:shadow-xl hover:border-primary/40 hover:scale-[1.02];
+    @apply p-4 rounded-xl border-2 border-primary/20 shadow-lg transition-all duration-300 hover:shadow-xl hover:border-primary/50 hover:scale-[1.02];
     background: linear-gradient(135deg, 
       hsl(var(--card)) 0%, 
       hsl(var(--muted) / 0.5) 100%);
+    box-shadow: 0 4px 16px hsl(var(--primary) / 0.1),
+                0 0 0 1px hsl(var(--primary) / 0.05);
   }
 
   .sidebar-item {
@@ -202,6 +208,22 @@
   }
 
   .gradient-text {
-    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary via-purple-600 to-accent bg-clip-text text-transparent font-bold;
+  }
+
+  .math-card {
+    @apply border-2 border-primary/20 shadow-lg;
+    background: linear-gradient(135deg, 
+      hsl(var(--card)) 0%, 
+      hsl(var(--card) / 0.98) 50%,
+      hsl(var(--muted) / 0.3) 100%);
+    box-shadow: 0 4px 16px hsl(var(--primary) / 0.12), 
+                0 0 0 1px hsl(var(--primary) / 0.08),
+                inset 0 1px 0 hsl(var(--primary) / 0.05);
+  }
+
+  .math-title {
+    @apply bg-gradient-to-r from-primary via-purple-600 to-accent bg-clip-text text-transparent font-display font-bold;
+    text-shadow: 0 2px 4px hsl(var(--primary) / 0.1);
   }
 }
