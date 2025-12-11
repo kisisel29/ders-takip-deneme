@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,19 +11,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import type { Student } from "@/types/database";
 
 interface AddHomeworkDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  studentId: string;
+  studentId?: string;
   onSuccess: () => void;
 }
 
 export function AddHomeworkDialog({ open, onOpenChange, studentId, onSuccess }: AddHomeworkDialogProps) {
   const [loading, setLoading] = useState(false);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [selectedStudentId, setSelectedStudentId] = useState<string>(studentId || "");
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -31,6 +35,33 @@ export function AddHomeworkDialog({ open, onOpenChange, studentId, onSuccess }: 
     teacher_note: "",
     resource_url: "",
   });
+
+  useEffect(() => {
+    if (open && !studentId) {
+      fetchStudents();
+    }
+  }, [open, studentId]);
+
+  useEffect(() => {
+    if (studentId) {
+      setSelectedStudentId(studentId);
+    }
+  }, [studentId]);
+
+  const fetchStudents = async () => {
+    const { data, error } = await supabase
+      .from("students")
+      .select("*")
+      .eq("is_active", true)
+      .order("first_name", { ascending: true });
+
+    if (error) {
+      console.error("Error fetching students:", error);
+      return;
+    }
+
+    setStudents(data || []);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,10 +71,15 @@ export function AddHomeworkDialog({ open, onOpenChange, studentId, onSuccess }: 
       return;
     }
 
+    if (!selectedStudentId) {
+      toast.error("Lütfen bir öğrenci seçin");
+      return;
+    }
+
     setLoading(true);
     
     const { error } = await supabase.from("homeworks").insert({
-      student_id: studentId,
+      student_id: selectedStudentId,
       title: formData.title.trim(),
       description: formData.description.trim() || null,
       due_at: formData.due_at || null,
@@ -67,6 +103,9 @@ export function AddHomeworkDialog({ open, onOpenChange, studentId, onSuccess }: 
       teacher_note: "",
       resource_url: "",
     });
+    if (!studentId) {
+      setSelectedStudentId("");
+    }
     onSuccess();
     onOpenChange(false);
   };
@@ -82,6 +121,24 @@ export function AddHomeworkDialog({ open, onOpenChange, studentId, onSuccess }: 
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!studentId && (
+            <div className="space-y-2">
+              <Label htmlFor="student">Öğrenci *</Label>
+              <Select value={selectedStudentId} onValueChange={setSelectedStudentId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Öğrenci seçin" />
+                </SelectTrigger>
+                <SelectContent>
+                  {students.map((student) => (
+                    <SelectItem key={student.id} value={student.id}>
+                      {student.first_name} {student.last_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="title">Başlık *</Label>
             <Input

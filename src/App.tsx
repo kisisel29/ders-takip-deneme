@@ -11,6 +11,7 @@ import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import StudentsPage from "./pages/teacher/StudentsPage";
 import StudentDetailPage from "./pages/teacher/StudentDetailPage";
 import TeacherLessonsPage from "./pages/teacher/TeacherLessonsPage";
+import TeacherHomeworksPage from "./pages/teacher/TeacherHomeworksPage";
 import ParentDashboard from "./pages/parent/ParentDashboard";
 import ParentLessonsPage from "./pages/parent/ParentLessonsPage";
 import ParentHomeworksPage from "./pages/parent/ParentHomeworksPage";
@@ -35,6 +36,7 @@ const App = () => (
             <Route path="/teacher/students" element={<StudentsPage />} />
             <Route path="/teacher/students/:id" element={<StudentDetailPage />} />
             <Route path="/teacher/lessons" element={<TeacherLessonsPage />} />
+            <Route path="/teacher/homeworks" element={<TeacherHomeworksPage />} />
             
             {/* Parent Routes */}
             <Route path="/parent" element={<ParentDashboard />} />

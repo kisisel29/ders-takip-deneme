@@ -10,7 +10,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface HomeworkCardProps {
-  homework: Homework;
+  homework: Homework & {
+    students?: {
+      first_name: string;
+      last_name: string;
+    };
+  };
   onUpdate?: () => void;
   isTeacher?: boolean;
   isParent?: boolean;
@@ -61,6 +66,13 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
           )}
 
           <div className="flex-1 min-w-0">
+            {/* Student name (for teacher view) */}
+            {isTeacher && homework.students && (
+              <div className="text-xs text-muted-foreground mb-1">
+                {homework.students.first_name} {homework.students.last_name}
+              </div>
+            )}
+
             {/* Title and status */}
             <div className="flex items-start justify-between gap-2 mb-2">
               <h4 className={`font-display font-semibold ${homework.is_completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
