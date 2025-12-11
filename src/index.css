@@ -57,15 +57,15 @@
     --math-pattern: 262 80% 50%;
     --math-soft: 240 30% 92%;
 
-    /* Sidebar - modern dark with vibrant gradients - more math-themed */
-    --sidebar-background: 240 20% 10%;
-    --sidebar-foreground: 240 10% 98%;
-    --sidebar-primary: 262 90% 65%;
+    /* Sidebar - fun math theme with teal base */
+    --sidebar-background: 180 30% 15%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 180 75% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 15% 22%;
-    --sidebar-accent-foreground: 240 10% 98%;
-    --sidebar-border: 240 15% 18%;
-    --sidebar-ring: 262 90% 65%;
+    --sidebar-accent: 180 25% 25%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 180 20% 20%;
+    --sidebar-ring: 180 75% 50%;
   }
 
   .dark {
@@ -165,20 +165,20 @@
   }
 
   .stat-card {
-    @apply p-4 rounded-xl border-2 border-primary/20 shadow-lg transition-all duration-300 hover:shadow-xl hover:border-primary/50 hover:scale-[1.02];
+    @apply p-5 rounded-2xl border-3 border-teal-300/40 shadow-xl transition-all duration-300 hover:shadow-2xl hover:border-teal-400 hover:scale-[1.03];
     background: linear-gradient(135deg, 
-      hsl(var(--card)) 0%, 
-      hsl(var(--muted) / 0.5) 100%);
-    box-shadow: 0 4px 16px hsl(var(--primary) / 0.1),
-                0 0 0 1px hsl(var(--primary) / 0.05);
+      hsl(0 0% 100%) 0%, 
+      hsl(180 30% 98%) 100%);
+    box-shadow: 0 6px 20px hsl(180 75% 50% / 0.15),
+                0 0 0 2px hsl(45 95% 55% / 0.1);
   }
 
   .sidebar-item {
-    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground/80 transition-all duration-300 hover:bg-gradient-to-r hover:from-sidebar-primary/20 hover:to-accent/20 hover:text-sidebar-foreground hover:scale-105 hover:shadow-lg;
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-sidebar-foreground/80 transition-all duration-300 hover:bg-gradient-to-r hover:from-teal-500/20 hover:to-yellow-500/20 hover:text-sidebar-foreground hover:scale-105 hover:shadow-lg font-semibold;
   }
 
   .sidebar-item-active {
-    @apply bg-gradient-to-r from-sidebar-primary via-purple-600 to-accent text-sidebar-primary-foreground shadow-lg scale-105 hover:from-sidebar-primary hover:via-purple-600 hover:to-accent;
+    @apply bg-gradient-to-r from-teal-500 via-teal-600 to-teal-500 text-white shadow-xl scale-105 hover:from-teal-600 hover:via-teal-700 hover:to-teal-600 border-2 border-teal-400/50;
   }
 }
 

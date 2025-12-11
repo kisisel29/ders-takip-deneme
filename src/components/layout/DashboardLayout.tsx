@@ -1,7 +1,7 @@
 import React, { ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { useAuth } from "@/contexts/AuthContext";
-import { MathBackground } from "@/components/ui/MathBackground";
+import { MathDoodles } from "@/components/ui/MathDoodles";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -12,8 +12,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const isTeacher = role === "teacher";
 
   return (
-    <div className="min-h-screen bg-background relative">
-      <MathBackground />
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 via-yellow-50 to-pink-50 relative">
+      <MathDoodles />
       <Sidebar isTeacher={isTeacher} />
       
       {/* Main content */}

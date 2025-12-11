@@ -56,15 +56,16 @@ export function Sidebar({ isTeacher }: SidebarProps) {
   const SidebarContent = () => (
     <>
       {/* Logo */}
-      <div className="flex items-center gap-3 px-4 py-6 border-b border-sidebar-border">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sidebar-primary via-purple-600 to-accent flex items-center justify-center shadow-lg">
-          <GraduationCap className="w-6 h-6 text-sidebar-primary-foreground" />
+      <div className="flex items-center gap-3 px-4 py-6 border-b-3 border-teal-300/30">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400 via-yellow-400 to-pink-400 flex items-center justify-center shadow-xl transform hover:scale-110 hover:rotate-3 transition-all duration-300 relative">
+          <GraduationCap className="w-7 h-7 text-white drop-shadow-lg" />
+          <span className="absolute -top-1 -right-1 text-yellow-500 text-lg animate-bounce" style={{ animationDuration: '2s' }}>⭐</span>
         </div>
         <div>
-          <h1 className="font-display font-bold text-lg bg-gradient-to-r from-sidebar-primary via-purple-400 to-accent bg-clip-text text-transparent">
+          <h1 className="font-display font-extrabold text-xl bg-gradient-to-r from-teal-500 via-yellow-500 to-pink-500 bg-clip-text text-transparent">
             Özel Ders
           </h1>
-          <p className="text-xs text-sidebar-foreground/70">Takip Sistemi</p>
+          <p className="text-xs text-sidebar-foreground/80 font-semibold">Takip Sistemi</p>
         </div>
       </div>
 
@@ -116,12 +117,12 @@ export function Sidebar({ isTeacher }: SidebarProps) {
   return (
     <>
       {/* Mobile header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-sidebar px-4 py-3 flex items-center justify-between">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-teal-900 to-teal-800 px-4 py-3 flex items-center justify-between shadow-lg border-b-3 border-teal-400/30">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-sidebar-primary flex items-center justify-center">
-            <GraduationCap className="w-5 h-5 text-sidebar-primary-foreground" />
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 via-yellow-400 to-pink-400 flex items-center justify-center shadow-md">
+            <GraduationCap className="w-5 h-5 text-white" />
           </div>
-          <span className="font-display font-bold text-sidebar-foreground">Özel Ders</span>
+          <span className="font-display font-extrabold text-white">Özel Ders</span>
         </div>
         <Button
           variant="ghost"
@@ -143,14 +144,14 @@ export function Sidebar({ isTeacher }: SidebarProps) {
 
       {/* Mobile sidebar */}
       <aside className={cn(
-        "lg:hidden fixed top-14 left-0 bottom-0 z-40 w-64 bg-sidebar flex flex-col transition-transform duration-300",
+        "lg:hidden fixed top-14 left-0 bottom-0 z-40 w-64 bg-gradient-to-b from-teal-900 via-teal-800 to-teal-900 flex flex-col transition-transform duration-300 shadow-2xl border-r-3 border-teal-400/30",
         mobileOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <SidebarContent />
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex fixed top-0 left-0 bottom-0 w-64 bg-sidebar flex-col z-30">
+      <aside className="hidden lg:flex fixed top-0 left-0 bottom-0 w-64 bg-gradient-to-b from-teal-900 via-teal-800 to-teal-900 flex-col z-30 shadow-2xl border-r-3 border-teal-400/30">
         <SidebarContent />
       </aside>
     </>
