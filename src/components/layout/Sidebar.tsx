@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,7 +15,7 @@ import {
   X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface SidebarProps {
   isTeacher: boolean;
@@ -26,6 +26,44 @@ export function Sidebar({ isTeacher }: SidebarProps) {
   const { profile } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const [messageCount, setMessageCount] = useState<number>(0);
+
+  useEffect(() => {
+    fetchMessageCount();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isTeacher, profile?.id]);
+
+  const fetchMessageCount = async () => {
+    try {
+      let studentsQuery = supabase.from("students").select("id").eq("is_active", true);
+
+      if (!isTeacher) {
+        studentsQuery = studentsQuery.eq("parent_id", profile?.id || "");
+      }
+
+      const { data: students, error: studentError } = await studentsQuery;
+      if (studentError || !students || students.length === 0) {
+        setMessageCount(0);
+        return;
+      }
+
+      const studentIds = students.map((s) => s.id);
+      const { count, error: messageError } = await supabase
+        .from("parent_teacher_messages")
+        .select("id", { count: "exact", head: true })
+        .in("student_id", studentIds);
+
+      if (messageError || count === null) {
+        setMessageCount(0);
+        return;
+      }
+
+      setMessageCount(count);
+    } catch (err) {
+      console.error("Error fetching message count:", err);
+      setMessageCount(0);
+    }
+  };
 
   const handleSignOut = async () => {
     const { error } = await signOut();
@@ -74,6 +112,7 @@ export function Sidebar({ isTeacher }: SidebarProps) {
         {links.map((link) => {
           const isActive = location.pathname === link.to || 
             (link.to !== "/teacher" && link.to !== "/parent" && location.pathname.startsWith(link.to));
+          const showMessageBadge = link.label === "Mesajlar" && messageCount > 0;
           
           return (
             <NavLink
@@ -87,6 +126,11 @@ export function Sidebar({ isTeacher }: SidebarProps) {
             >
               <link.icon className="w-5 h-5" />
               <span className="font-medium">{link.label}</span>
+              {showMessageBadge && (
+                <span className="ml-auto inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold text-white bg-red-500 rounded-full">
+                  {messageCount}
+                </span>
+              )}
             </NavLink>
           );
         })}
