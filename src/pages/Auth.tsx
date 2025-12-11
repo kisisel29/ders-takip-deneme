@@ -166,29 +166,29 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
       <MathBackground />
       
-      {/* Floating math symbols around the card - decorative */}
-      <div className="absolute top-20 left-10 w-16 h-16 text-primary/20 animate-pulse pointer-events-none hidden md:block">
+      {/* Floating math symbols around the card - decorative - more visible */}
+      <div className="absolute top-20 left-10 w-20 h-20 text-primary/40 animate-pulse pointer-events-none hidden md:block">
         <svg viewBox="0 0 100 100" fill="currentColor">
-          <text x="50" y="60" fontSize="64" textAnchor="middle" fontWeight="bold">π</text>
+          <text x="50" y="60" fontSize="80" textAnchor="middle" fontWeight="bold">π</text>
         </svg>
       </div>
-      <div className="absolute bottom-20 right-10 w-14 h-14 text-accent/20 animate-pulse pointer-events-none hidden md:block" style={{ animationDelay: '0.5s' }}>
+      <div className="absolute bottom-20 right-10 w-18 h-18 text-accent/40 animate-pulse pointer-events-none hidden md:block" style={{ animationDelay: '0.5s' }}>
         <svg viewBox="0 0 100 100" fill="currentColor">
-          <text x="50" y="60" fontSize="56" textAnchor="middle" fontWeight="bold">∑</text>
+          <text x="50" y="60" fontSize="72" textAnchor="middle" fontWeight="bold">∑</text>
         </svg>
       </div>
-      <div className="absolute top-1/2 right-20 w-12 h-12 text-primary/15 pointer-events-none hidden lg:block">
+      <div className="absolute top-1/2 right-20 w-16 h-16 text-primary/35 pointer-events-none hidden lg:block">
         <svg viewBox="0 0 100 100" fill="currentColor">
-          <text x="50" y="60" fontSize="48" textAnchor="middle" fontWeight="bold">∫</text>
+          <text x="50" y="60" fontSize="64" textAnchor="middle" fontWeight="bold">∫</text>
         </svg>
       </div>
-      <div className="absolute top-1/3 left-20 w-10 h-10 text-accent/15 pointer-events-none hidden lg:block">
+      <div className="absolute top-1/3 left-20 w-14 h-14 text-accent/35 pointer-events-none hidden lg:block">
         <svg viewBox="0 0 100 100" fill="currentColor">
-          <text x="50" y="60" fontSize="40" textAnchor="middle" fontWeight="bold">√</text>
+          <text x="50" y="60" fontSize="56" textAnchor="middle" fontWeight="bold">√</text>
         </svg>
       </div>
       
-      <Card className="w-full max-w-lg glass-card animate-slide-up relative z-10 border-2 border-primary/25 shadow-2xl">
+      <Card className="w-full max-w-lg glass-card animate-slide-up relative z-10 border-2 border-primary/40 shadow-2xl bg-white/98">
         <CardHeader className="text-center pb-4 px-8 pt-8">
           {/* Logo with math theme */}
           <div className="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-primary via-purple-600 to-accent flex items-center justify-center mb-6 shadow-xl transform hover:scale-105 transition-transform duration-300">
@@ -205,8 +205,8 @@ export default function Auth() {
             Öğrencilerinizi ve derslerinizi kolayca yönetin
           </CardDescription>
           
-          {/* Small math formula decoration */}
-          <div className="mt-4 text-xs font-mono text-primary/40">
+          {/* Small math formula decoration - more visible */}
+          <div className="mt-4 text-sm font-mono text-primary/60 font-semibold">
             f(x) = ∫g(x)dx
           </div>
         </CardHeader>
