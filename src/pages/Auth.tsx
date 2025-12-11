@@ -12,6 +12,7 @@ import { signIn, signUp, resetPassword, type AppRole } from "@/lib/auth";
 import { toast } from "sonner";
 import { Loader2, GraduationCap, Mail, Lock, User } from "lucide-react";
 import { Link } from "react-router-dom";
+import { TEACHER_APPROVAL_CODE } from "@/config/teacherApproval";
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export default function Auth() {
   const [signupPassword, setSignupPassword] = useState("");
   const [signupName, setSignupName] = useState("");
   const [signupRole, setSignupRole] = useState<AppRole>("parent");
+  const [teacherApprovalCode, setTeacherApprovalCode] = useState("");
   
   // Password reset
   const [resetEmail, setResetEmail] = useState("");
@@ -99,6 +101,18 @@ export default function Auth() {
       return;
     }
 
+    // Öğretmen rolü için onay kodu kontrolü
+    if (signupRole === "teacher") {
+      if (!teacherApprovalCode.trim()) {
+        toast.error("Öğretmen kaydı için onay kodu gereklidir");
+        return;
+      }
+      if (teacherApprovalCode.trim() !== TEACHER_APPROVAL_CODE) {
+        toast.error("Geçersiz onay kodu. Lütfen doğru kodu girin.");
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       console.log("Starting signup process...");
@@ -140,6 +154,7 @@ export default function Auth() {
         setSignupEmail("");
         setSignupPassword("");
         setSignupName("");
+        setTeacherApprovalCode("");
         return;
       }
 
@@ -154,6 +169,7 @@ export default function Auth() {
         setSignupEmail("");
         setSignupPassword("");
         setSignupName("");
+        setTeacherApprovalCode("");
       }
     } catch (err) {
       console.error("Unexpected signup error:", err);
@@ -400,7 +416,13 @@ export default function Auth() {
                     id="signup-role"
                     name="signup-role"
                     value={signupRole} 
-                    onValueChange={(value) => setSignupRole(value as AppRole)}
+                    onValueChange={(value) => {
+                      setSignupRole(value as AppRole);
+                      // Rol değiştiğinde onay kodunu temizle
+                      if (value !== "teacher") {
+                        setTeacherApprovalCode("");
+                      }
+                    }}
                     aria-labelledby="signup-role-label"
                     className="space-y-3 p-4 sm:p-5 bg-gradient-to-br from-yellow-50 to-pink-50 rounded-2xl border-3 border-yellow-300 shadow-lg"
                   >
@@ -418,6 +440,32 @@ export default function Auth() {
                     </div>
                   </RadioGroup>
                 </div>
+
+                {/* Öğretmen onay kodu - sadece öğretmen seçildiğinde görünür */}
+                {signupRole === "teacher" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="teacher-approval-code" className="text-sm sm:text-base font-bold text-teal-700 flex items-center gap-2">
+                      <span>🔐</span>
+                      Öğretmen Onay Kodu <span className="text-red-500">*</span>
+                    </Label>
+                    <div className="relative group">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-teal-500 group-focus-within:text-teal-600 transition-colors z-10" />
+                      <Input
+                        id="teacher-approval-code"
+                        name="teacher-approval-code"
+                        type="password"
+                        placeholder="Onay kodunu girin"
+                        value={teacherApprovalCode}
+                        onChange={(e) => setTeacherApprovalCode(e.target.value)}
+                        className="pl-12 h-12 sm:h-14 border-3 border-teal-300 focus:border-teal-500 focus:ring-4 focus:ring-teal-200 transition-all duration-300 hover:border-teal-400 bg-white font-medium text-base rounded-xl shadow-md hover:shadow-lg"
+                        required={signupRole === "teacher"}
+                      />
+                    </div>
+                    <p className="text-xs text-teal-600 font-medium">
+                      Öğretmen kaydı için özel onay kodu gereklidir.
+                    </p>
+                  </div>
+                )}
 
                 <Button 
                   type="submit" 
