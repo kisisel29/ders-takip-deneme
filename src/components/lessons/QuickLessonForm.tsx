@@ -76,7 +76,7 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
     const endDate = new Date(startDate.getTime() + parseInt(formData.duration_minutes) * 60000);
     const endTime = endDate.toTimeString().slice(0, 5);
 
-    const { error } = await supabase.from("lessons").insert({
+    const { error: lessonError } = await supabase.from("lessons").insert({
       student_id: formData.student_id,
       lesson_date: formData.lesson_date,
       start_time: formData.start_time,
@@ -88,18 +88,53 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
       next_lesson_at: formData.next_lesson_at || null,
     });
 
-    setLoading(false);
-
-    if (error) {
-      console.error("Error adding lesson:", error);
-      const message = error.message?.includes("policy")
+    if (lessonError) {
+      console.error("Error adding lesson:", lessonError);
+      const message = lessonError.message?.includes("policy")
         ? "Yetki hatası: Öğretmen rolüyle giriş yaptığınızdan emin olun."
-        : `Ders kaydı eklenirken hata: ${error.message}`;
+        : `Ders kaydı eklenirken hata: ${lessonError.message}`;
       toast.error(message);
+      setLoading(false);
       return;
     }
 
-    toast.success("Ders kaydı başarıyla eklendi");
+    // If homework_summary is provided, create a homework entry
+    const homeworkSummary = formData.homework_summary.trim();
+    if (homeworkSummary) {
+      // Format due_at from next_lesson_at if available
+      let dueAt: string | null = null;
+      if (formData.next_lesson_at) {
+        // Convert datetime-local format to ISO string
+        dueAt = new Date(formData.next_lesson_at).toISOString();
+      }
+
+      // Create homework title from lesson date
+      const lessonDateFormatted = new Date(formData.lesson_date).toLocaleDateString("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+      const homeworkTitle = `Ders Ödevi - ${lessonDateFormatted}`;
+
+      const { error: homeworkError } = await supabase.from("homeworks").insert({
+        student_id: formData.student_id,
+        title: homeworkTitle,
+        description: homeworkSummary,
+        due_at: dueAt,
+        is_completed: false,
+      });
+
+      if (homeworkError) {
+        console.error("Error adding homework:", homeworkError);
+        toast.error(`Ders kaydı eklendi ancak ödev eklenirken hata oluştu: ${homeworkError.message}`);
+      } else {
+        toast.success("Ders kaydı ve ödev başarıyla eklendi");
+      }
+    } else {
+      toast.success("Ders kaydı başarıyla eklendi");
+    }
+
+    setLoading(false);
     
     // Reset form except student selection if preselected
     setFormData({

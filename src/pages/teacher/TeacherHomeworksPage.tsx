@@ -39,6 +39,33 @@ export default function TeacherHomeworksPage() {
     fetchHomeworks();
   }, [selectedStudentId]);
 
+  // Realtime subscription for homeworks
+  useEffect(() => {
+    const channel = supabase
+      .channel('homeworks-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'homeworks',
+        },
+        (payload) => {
+          // Only refresh if the homework matches the current filter
+          if (selectedStudentId === "all" || 
+              payload.new?.student_id === selectedStudentId || 
+              payload.old?.student_id === selectedStudentId) {
+            fetchHomeworks();
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [selectedStudentId]);
+
   const fetchStudents = async () => {
     const { data, error } = await supabase
       .from("students")

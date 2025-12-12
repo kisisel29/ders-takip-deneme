@@ -198,7 +198,16 @@ export default function TeacherDashboard() {
               ) : (
                 <div className="space-y-3">
                   {recentLessons.map((lesson) => (
-                    <LessonCard key={lesson.id} lesson={lesson} showStudent />
+                    <LessonCard 
+                      key={lesson.id} 
+                      lesson={lesson} 
+                      showStudent 
+                      isTeacher={true}
+                      onUpdate={() => {
+                        fetchRecentLessons();
+                        fetchStats();
+                      }}
+                    />
                   ))}
                 </div>
               )}

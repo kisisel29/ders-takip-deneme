@@ -30,6 +30,31 @@ export default function ParentHomeworksPage() {
     }
   }, [selectedStudent]);
 
+  // Realtime subscription for homeworks
+  useEffect(() => {
+    if (!selectedStudent) return;
+
+    const channel = supabase
+      .channel(`homeworks-changes-${selectedStudent.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'homeworks',
+          filter: `student_id=eq.${selectedStudent.id}`,
+        },
+        () => {
+          fetchHomeworks();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [selectedStudent]);
+
   const fetchStudents = async () => {
     const { data, error } = await supabase
       .from("students")

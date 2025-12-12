@@ -302,7 +302,12 @@ export default function StudentDetailPage() {
               ) : (
                 <div className="space-y-3">
                   {lessons.map((lesson) => (
-                    <LessonCard key={lesson.id} lesson={lesson} />
+                    <LessonCard 
+                      key={lesson.id} 
+                      lesson={lesson} 
+                      isTeacher={true}
+                      onUpdate={handleDataUpdate}
+                    />
                   ))}
                 </div>
               )}

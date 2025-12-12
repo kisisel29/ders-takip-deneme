@@ -68,7 +68,12 @@ export default function TeacherLessonsPage() {
           ) : (
             <div className="space-y-3">
               {lessons.map((lesson) => (
-                <LessonCard key={lesson.id} lesson={lesson} />
+                <LessonCard 
+                  key={lesson.id} 
+                  lesson={lesson} 
+                  isTeacher={true}
+                  onUpdate={fetchLessons}
+                />
               ))}
             </div>
           )}
@@ -77,6 +82,8 @@ export default function TeacherLessonsPage() {
     </DashboardLayout>
   );
 }
+
+
 
 
 
