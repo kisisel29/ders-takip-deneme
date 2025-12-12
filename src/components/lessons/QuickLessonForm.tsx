@@ -28,7 +28,7 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
     topics_covered: "",
     performance_note: "",
     homework_summary: "",
-    next_lesson_at: "",
+    is_completed: true, // Default: ders yapıldı olarak işaretle
   });
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
       topics_covered: formData.topics_covered.trim() || null,
       performance_note: formData.performance_note.trim() || null,
       homework_summary: formData.homework_summary.trim() || null,
-      next_lesson_at: formData.next_lesson_at || null,
+      is_completed: formData.is_completed,
     });
 
     if (lessonError) {
@@ -122,6 +122,7 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
         description: homeworkSummary,
         due_at: dueAt,
         is_completed: false,
+        status: "not_done",
       });
 
       if (homeworkError) {
@@ -145,7 +146,7 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
       topics_covered: "",
       performance_note: "",
       homework_summary: "",
-      next_lesson_at: "",
+      is_completed: true,
     });
 
     onSuccess?.();
@@ -264,17 +265,6 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
               onChange={(e) => setFormData({ ...formData, homework_summary: e.target.value })}
               placeholder="Örn: Sayfa 45-48 arası sorular, 10 adet problem çözümü..."
               rows={2}
-            />
-          </div>
-
-          {/* Next lesson */}
-          <div className="space-y-2">
-            <Label htmlFor="next_lesson">Bir Sonraki Ders</Label>
-            <Input
-              id="next_lesson"
-              type="datetime-local"
-              value={formData.next_lesson_at}
-              onChange={(e) => setFormData({ ...formData, next_lesson_at: e.target.value })}
             />
           </div>
 

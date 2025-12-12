@@ -12,7 +12,8 @@ import {
   LogOut,
   GraduationCap,
   Menu,
-  X
+  X,
+  Calendar
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -120,8 +121,10 @@ export function Sidebar({ isTeacher }: SidebarProps) {
   const teacherLinks = [
     { to: "/teacher", icon: Home, label: "Ana Sayfa" },
     { to: "/teacher/students", icon: Users, label: "Öğrencilerim" },
+    { to: "/teacher/schedule", icon: Calendar, label: "Haftalık Program" },
     { to: "/teacher/lessons", icon: BookOpen, label: "Ders Kayıtları" },
     { to: "/teacher/homeworks", icon: ClipboardList, label: "Ödevler" },
+    { to: "/teacher/reports", icon: BookOpen, label: "Raporlar" },
     { to: "/teacher/messages", icon: MessageSquare, label: "Mesajlar" },
   ];
 

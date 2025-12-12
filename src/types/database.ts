@@ -21,8 +21,23 @@ export interface Lesson {
   performance_note: string | null;
   homework_summary: string | null;
   next_lesson_at: string | null;
+  is_completed: boolean;
+  scheduled_lesson_id: string | null;
   created_at: string;
 }
+
+export interface WeeklySchedule {
+  id: string;
+  student_id: string;
+  day_of_week: number; // 0 = Sunday, 6 = Saturday
+  start_time: string;
+  duration_minutes: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type HomeworkStatus = 'not_done' | 'done_on_time' | 'done_late';
 
 export interface Homework {
   id: string;
@@ -33,6 +48,7 @@ export interface Homework {
   due_at: string | null;
   is_completed: boolean;
   completed_at: string | null;
+  status: HomeworkStatus;
   teacher_note: string | null;
   resource_url: string | null;
 }
@@ -58,3 +74,4 @@ export interface LessonWithStudent extends Lesson {
     last_name: string;
   };
 }
+

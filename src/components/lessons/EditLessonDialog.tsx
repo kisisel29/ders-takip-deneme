@@ -37,7 +37,7 @@ export function EditLessonDialog({ open, onOpenChange, lesson, onSuccess }: Edit
     topics_covered: "",
     performance_note: "",
     homework_summary: "",
-    next_lesson_at: "",
+    is_completed: true,
   });
 
   useEffect(() => {
@@ -47,9 +47,6 @@ export function EditLessonDialog({ open, onOpenChange, lesson, onSuccess }: Edit
         // Format dates for input fields
         const lessonDate = lesson.lesson_date.split("T")[0];
         const startTime = lesson.start_time ? lesson.start_time.slice(0, 5) : "";
-        const nextLessonAt = lesson.next_lesson_at
-          ? new Date(lesson.next_lesson_at).toISOString().slice(0, 16)
-          : "";
 
         setFormData({
           student_id: lesson.student_id,
@@ -59,7 +56,7 @@ export function EditLessonDialog({ open, onOpenChange, lesson, onSuccess }: Edit
           topics_covered: lesson.topics_covered || "",
           performance_note: lesson.performance_note || "",
           homework_summary: lesson.homework_summary || "",
-          next_lesson_at: nextLessonAt,
+          is_completed: lesson.is_completed ?? true,
         });
       }
     }
@@ -112,7 +109,7 @@ export function EditLessonDialog({ open, onOpenChange, lesson, onSuccess }: Edit
         topics_covered: formData.topics_covered.trim() || null,
         performance_note: formData.performance_note.trim() || null,
         homework_summary: formData.homework_summary.trim() || null,
-        next_lesson_at: formData.next_lesson_at || null,
+        is_completed: formData.is_completed,
       })
       .eq("id", lesson.id);
 
@@ -240,15 +237,20 @@ export function EditLessonDialog({ open, onOpenChange, lesson, onSuccess }: Edit
             />
           </div>
 
-          {/* Next lesson */}
+          {/* Is completed */}
           <div className="space-y-2">
-            <Label htmlFor="edit-next_lesson">Bir Sonraki Ders</Label>
-            <Input
-              id="edit-next_lesson"
-              type="datetime-local"
-              value={formData.next_lesson_at}
-              onChange={(e) => setFormData({ ...formData, next_lesson_at: e.target.value })}
-            />
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="edit-is_completed"
+                checked={formData.is_completed}
+                onChange={(e) => setFormData({ ...formData, is_completed: e.target.checked })}
+                className="w-4 h-4 rounded border-gray-300"
+              />
+              <Label htmlFor="edit-is_completed" className="cursor-pointer">
+                Ders yapıldı olarak işaretle
+              </Label>
+            </div>
           </div>
 
           <DialogFooter>

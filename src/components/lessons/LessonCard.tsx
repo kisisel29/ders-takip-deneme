@@ -146,12 +146,16 @@ export function LessonCard({ lesson, showStudent = false, isTeacher = false, onU
           </div>
         )}
 
-        {/* Next lesson */}
-        {lesson.next_lesson_at && (
+        {/* Completion status */}
+        {isTeacher && (
           <div className="mt-3 pt-3 border-t border-border">
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Sonraki Ders:</span>{" "}
-              {format(parseISO(lesson.next_lesson_at), "d MMMM yyyy, HH:mm", { locale: tr })}
+              <span className="font-medium text-foreground">Durum:</span>{" "}
+              {lesson.is_completed ? (
+                <span className="text-success">✓ Yapıldı</span>
+              ) : (
+                <span className="text-muted-foreground">○ Yapılmadı</span>
+              )}
             </p>
           </div>
         )}

@@ -1,13 +1,26 @@
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, ExternalLink, CheckCircle, Circle, Clock } from "lucide-react";
-import type { Homework } from "@/types/database";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { ExternalLink, Clock, Edit, Trash2 } from "lucide-react";
+import type { Homework, HomeworkStatus } from "@/types/database";
 import { format, parseISO, isPast, isToday } from "date-fns";
 import { tr } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { EditHomeworkDialog } from "./EditHomeworkDialog";
 
 interface HomeworkCardProps {
   homework: Homework & {
@@ -22,78 +35,139 @@ interface HomeworkCardProps {
 }
 
 export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent = false }: HomeworkCardProps) {
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+
   const dueDate = homework.due_at ? parseISO(homework.due_at) : null;
-  const isOverdue = dueDate && isPast(dueDate) && !homework.is_completed;
+  const isOverdue = dueDate && isPast(dueDate) && homework.status === "not_done";
   const isDueToday = dueDate && isToday(dueDate);
 
-  const handleToggleComplete = async () => {
+  const handleStatusChange = async (newStatus: HomeworkStatus) => {
+    setUpdatingStatus(true);
+    const isCompleted = newStatus !== "not_done";
+    const completedAt = isCompleted ? new Date().toISOString() : null;
+
     const { error } = await supabase
       .from("homeworks")
       .update({
-        is_completed: !homework.is_completed,
-        completed_at: !homework.is_completed ? new Date().toISOString() : null,
+        status: newStatus,
+        is_completed: isCompleted,
+        completed_at: completedAt,
       })
       .eq("id", homework.id);
 
+    setUpdatingStatus(false);
+
     if (error) {
-      console.error("Error updating homework:", error);
+      console.error("Error updating homework status:", error);
       toast.error("Ödev durumu güncellenirken hata oluştu");
       return;
     }
 
-    toast.success(homework.is_completed ? "Ödev tamamlanmadı olarak işaretlendi" : "Ödev tamamlandı olarak işaretlendi");
+    const statusLabels: Record<HomeworkStatus, string> = {
+      not_done: "Yapılmadı",
+      done_on_time: "Zamanında yapıldı",
+      done_late: "Geç yapıldı",
+    };
+    toast.success(`Ödev durumu "${statusLabels[newStatus]}" olarak güncellendi`);
     onUpdate?.();
   };
 
+  const handleDelete = async () => {
+    setDeleting(true);
+    const { error } = await supabase.from("homeworks").delete().eq("id", homework.id);
+
+    setDeleting(false);
+    setDeleteDialogOpen(false);
+
+    if (error) {
+      console.error("Error deleting homework:", error);
+      toast.error("Ödev silinirken bir hata oluştu");
+      return;
+    }
+
+    toast.success("Ödev başarıyla silindi");
+    onUpdate?.();
+  };
+
+  const getStatusBadge = () => {
+    switch (homework.status) {
+      case "done_on_time":
+        return (
+          <Badge variant="secondary" className="bg-success/10 text-success border-success/20">
+            Zamanında Yapıldı
+          </Badge>
+        );
+      case "done_late":
+        return (
+          <Badge variant="destructive">
+            Geç Yapıldı
+          </Badge>
+        );
+      case "not_done":
+      default:
+        if (isOverdue) {
+          return <Badge variant="destructive">Gecikmiş</Badge>;
+        }
+        if (isDueToday) {
+          return (
+            <Badge variant="default" className="bg-warning text-warning-foreground">
+              Bugün Son
+            </Badge>
+          );
+        }
+        return (
+          <Badge variant="outline" className="text-muted-foreground">
+            Yapılmadı
+          </Badge>
+        );
+    }
+  };
+
   return (
-    <Card className={`transition-all ${homework.is_completed ? "opacity-70" : ""} ${isOverdue ? "border-destructive/50" : ""}`}>
-      <CardContent className="p-4">
-        <div className="flex items-start gap-3">
-          {/* Completion toggle - Show for both teacher and parent */}
-          {(isTeacher || isParent) && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0 mt-0.5"
-              onClick={handleToggleComplete}
-            >
-              {homework.is_completed ? (
-                <CheckCircle className="w-5 h-5 text-success" />
-              ) : (
-                <Circle className="w-5 h-5 text-muted-foreground" />
+    <>
+      <Card className={`transition-all ${homework.status !== "not_done" ? "opacity-70" : ""} ${isOverdue ? "border-destructive/50" : ""}`}>
+        <CardContent className="p-4">
+          <div className="flex items-start gap-3">
+            <div className="flex-1 min-w-0">
+              {/* Student name (for teacher view) */}
+              {isTeacher && homework.students && (
+                <div className="text-xs text-muted-foreground mb-1">
+                  {homework.students.first_name} {homework.students.last_name}
+                </div>
               )}
-            </Button>
-          )}
 
-          <div className="flex-1 min-w-0">
-            {/* Student name (for teacher view) */}
-            {isTeacher && homework.students && (
-              <div className="text-xs text-muted-foreground mb-1">
-                {homework.students.first_name} {homework.students.last_name}
+              {/* Title and status */}
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <h4 className={`font-display font-semibold ${homework.status !== "not_done" ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                  {homework.title}
+                </h4>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  {getStatusBadge()}
+                  {isTeacher && (
+                    <div className="flex items-center gap-1 ml-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => setEditDialogOpen(true)}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                        onClick={() => setDeleteDialogOpen(true)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
-
-            {/* Title and status */}
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <h4 className={`font-display font-semibold ${homework.is_completed ? "line-through text-muted-foreground" : "text-foreground"}`}>
-                {homework.title}
-              </h4>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {homework.is_completed ? (
-                  <Badge variant="secondary" className="bg-success/10 text-success border-success/20">
-                    Tamamlandı
-                  </Badge>
-                ) : isOverdue ? (
-                  <Badge variant="destructive">
-                    Gecikmiş
-                  </Badge>
-                ) : isDueToday ? (
-                  <Badge variant="default" className="bg-warning text-warning-foreground">
-                    Bugün Son
-                  </Badge>
-                ) : null}
-              </div>
-            </div>
 
             {/* Description */}
             {homework.description && (
@@ -117,18 +191,73 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
               </p>
             )}
 
-            {/* Resource link */}
-            {homework.resource_url && (
-              <Button variant="link" size="sm" className="h-auto p-0" asChild>
-                <a href={homework.resource_url} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="w-3 h-3 mr-1" />
-                  Kaynak Linki
-                </a>
-              </Button>
-            )}
+              {/* Resource link */}
+              {homework.resource_url && (
+                <Button variant="link" size="sm" className="h-auto p-0" asChild>
+                  <a href={homework.resource_url} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="w-3 h-3 mr-1" />
+                    Kaynak Linki
+                  </a>
+                </Button>
+              )}
+
+              {/* Status selector for teacher and parent */}
+              {(isTeacher || isParent) && (
+                <div className="mt-3 pt-3 border-t border-border">
+                  <Label htmlFor={`status-${homework.id}`} className="text-sm font-medium mb-2 block">
+                    Durum
+                  </Label>
+                  <Select
+                    value={homework.status || "not_done"}
+                    onValueChange={(value) => handleStatusChange(value as HomeworkStatus)}
+                    disabled={updatingStatus}
+                  >
+                    <SelectTrigger id={`status-${homework.id}`} className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="not_done">Yapılmadı</SelectItem>
+                      <SelectItem value="done_on_time">Zamanında Yapıldı</SelectItem>
+                      <SelectItem value="done_late">Geç Yapıldı</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+
+      <EditHomeworkDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        homework={homework}
+        onSuccess={() => {
+          setEditDialogOpen(false);
+          onUpdate?.();
+        }}
+      />
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Ödevi Sil</AlertDialogTitle>
+            <AlertDialogDescription>
+              Bu ödevi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>İptal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? "Siliniyor..." : "Sil"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

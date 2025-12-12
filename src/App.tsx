@@ -10,8 +10,10 @@ import ResetPassword from "./pages/ResetPassword";
 import TeacherDashboard from "./pages/teacher/TeacherDashboard";
 import StudentsPage from "./pages/teacher/StudentsPage";
 import StudentDetailPage from "./pages/teacher/StudentDetailPage";
+import WeeklySchedulePage from "./pages/teacher/WeeklySchedulePage";
 import TeacherLessonsPage from "./pages/teacher/TeacherLessonsPage";
 import TeacherHomeworksPage from "./pages/teacher/TeacherHomeworksPage";
+import TeacherReportsPage from "./pages/teacher/TeacherReportsPage";
 import TeacherMessagesPage from "./pages/teacher/TeacherMessagesPage";
 import ParentDashboard from "./pages/parent/ParentDashboard";
 import ParentLessonsPage from "./pages/parent/ParentLessonsPage";
@@ -37,8 +39,10 @@ const App = () => (
             <Route path="/teacher" element={<TeacherDashboard />} />
             <Route path="/teacher/students" element={<StudentsPage />} />
             <Route path="/teacher/students/:id" element={<StudentDetailPage />} />
+            <Route path="/teacher/schedule" element={<WeeklySchedulePage />} />
             <Route path="/teacher/lessons" element={<TeacherLessonsPage />} />
             <Route path="/teacher/homeworks" element={<TeacherHomeworksPage />} />
+            <Route path="/teacher/reports" element={<TeacherReportsPage />} />
             <Route path="/teacher/messages" element={<TeacherMessagesPage />} />
             
             {/* Parent Routes */}

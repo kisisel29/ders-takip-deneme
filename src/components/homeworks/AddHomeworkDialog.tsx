@@ -83,6 +83,7 @@ export function AddHomeworkDialog({ open, onOpenChange, studentId, onSuccess }: 
       title: formData.title.trim(),
       description: formData.description.trim() || null,
       due_at: formData.due_at || null,
+      status: "not_done",
       teacher_note: formData.teacher_note.trim() || null,
       resource_url: formData.resource_url.trim() || null,
     });
