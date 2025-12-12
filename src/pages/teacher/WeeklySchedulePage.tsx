@@ -34,6 +34,7 @@ export default function WeeklySchedulePage() {
   const [schedules, setSchedules] = useState<WeeklySchedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedStudentId, setSelectedStudentId] = useState<string>("");
+  const [tableError, setTableError] = useState<string | null>(null);
   const [newSchedule, setNewSchedule] = useState({
     student_id: "",
     day_of_week: "1",
@@ -94,10 +95,22 @@ export default function WeeklySchedulePage() {
     // #endregion
     if (error) {
       console.error("Error fetching schedules:", error);
-      toast.error("Program yüklenirken hata oluştu");
+      // Check if table doesn't exist
+      if (error.code === 'PGRST205' || error.message?.includes('weekly_schedules')) {
+        setTableError("weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın: 20251211000000_add_weekly_schedule_and_lesson_completion.sql");
+        toast.error(
+          "weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın.",
+          { duration: 10000 }
+        );
+      } else {
+        toast.error("Program yüklenirken hata oluştu");
+        setTableError(null);
+      }
+      setSchedules([]); // Set empty array to prevent undefined errors
       return;
     }
 
+    setTableError(null);
     setSchedules(data || []);
   };
 
@@ -288,6 +301,26 @@ export default function WeeklySchedulePage() {
         title="Haftalık Ders Programı"
         description="Öğrencilerinizin haftalık ders programını oluşturun ve otomatik ders planlaması yapın"
       />
+
+      {/* Migration Error Alert */}
+      {tableError && (
+        <Card className="mb-6 border-destructive bg-destructive/10">
+          <CardContent className="pt-6">
+            <div className="flex items-start gap-3">
+              <div className="flex-1">
+                <h3 className="font-semibold text-destructive mb-2">Migration Gerekli</h3>
+                <p className="text-sm text-muted-foreground">{tableError}</p>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Supabase Dashboard'dan SQL Editor'ü açın ve migration dosyasını çalıştırın:
+                  <code className="block mt-1 p-2 bg-background rounded text-xs">
+                    supabase/migrations/20251211000000_add_weekly_schedule_and_lesson_completion.sql
+                  </code>
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Student Filter and Generate Button */}
       <div className="mb-6 flex flex-col sm:flex-row gap-4 items-end">
