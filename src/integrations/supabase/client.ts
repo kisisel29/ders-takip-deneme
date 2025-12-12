@@ -35,8 +35,14 @@ if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY) {
     url: `${SUPABASE_URL.substring(0, 30)}...`,
     key: "✓ Set"
   });
+  // #region agent log
+  fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'client.ts:33',message:'Supabase client initialized',data:{url:SUPABASE_URL.substring(0,50),hasKey:!!SUPABASE_PUBLISHABLE_KEY},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+  // #endregion
 } else {
   console.error("❌ Supabase client initialized with placeholder values!");
   console.error("⚠️  Lütfen development server'ı yeniden başlatın: npm run dev");
   console.error("⚠️  .env dosyasının proje kök dizininde olduğundan emin olun");
+  // #region agent log
+  fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'client.ts:39',message:'Supabase client missing env vars',data:{hasUrl:!!SUPABASE_URL,hasKey:!!SUPABASE_PUBLISHABLE_KEY},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+  // #endregion
 }

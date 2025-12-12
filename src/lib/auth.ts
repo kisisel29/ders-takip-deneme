@@ -17,10 +17,16 @@ export interface UserRole {
 }
 
 export async function signIn(email: string, password: string) {
+  // #region agent log
+  fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'auth.ts:19',message:'signIn called',data:{email,hasPassword:!!password,supabaseUrl:import.meta.env.VITE_SUPABASE_URL?.substring(0,30)},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+  // #endregion
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
+  // #region agent log
+  fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'auth.ts:25',message:'signIn result',data:{hasError:!!error,errorMessage:error?.message,errorCode:error?.status,hasUser:!!data?.user,hasSession:!!data?.session},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+  // #endregion
   return { data, error };
 }
 
