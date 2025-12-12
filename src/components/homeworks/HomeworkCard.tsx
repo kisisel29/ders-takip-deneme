@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,9 +39,20 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [localStatus, setLocalStatus] = useState<HomeworkStatus | null>(homework.status || null);
+  const [localIsCompleted, setLocalIsCompleted] = useState(homework.is_completed);
+
+  // Update local state when homework prop changes (e.g., after onUpdate refresh)
+  useEffect(() => {
+    setLocalStatus(homework.status || null);
+    setLocalIsCompleted(homework.is_completed);
+  }, [homework.id, homework.status, homework.is_completed]);
 
   const dueDate = homework.due_at ? parseISO(homework.due_at) : null;
-  const isOverdue = dueDate && isPast(dueDate) && homework.status === "not_done";
+  // Use local state if available, otherwise fall back to homework prop
+  const currentStatus = localStatus !== null ? localStatus : (homework.status || "not_done");
+  const currentIsCompleted = localIsCompleted !== undefined ? localIsCompleted : homework.is_completed;
+  const isOverdue = dueDate && isPast(dueDate) && currentStatus === "not_done";
   const isDueToday = dueDate && isToday(dueDate);
 
   const handleStatusChange = async (newStatus: HomeworkStatus) => {
@@ -100,10 +111,30 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
       // #endregion
 
       if (!error) {
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'HomeworkCard.tsx:103',message:'Update successful without status, calling onUpdate',data:{homework_id:homework.id,is_completed:isCompleted},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'E'})}).catch(()=>{});
+        // #endregion
+        
         toast.warning(
           "Ödev durumu güncellendi (sadece tamamlanma durumu). Lütfen migration'ı çalıştırın: 20251210000000_add_homework_status.sql",
           { duration: 5000 }
         );
+        
+        // Update local state to reflect the change immediately
+        setLocalIsCompleted(isCompleted);
+        // Derive status from is_completed for display
+        if (isCompleted) {
+          if (completedAt && homework.due_at) {
+            const completedDate = parseISO(completedAt);
+            const dueDate = parseISO(homework.due_at);
+            setLocalStatus(completedDate <= dueDate ? "done_on_time" : "done_late");
+          } else {
+            setLocalStatus("done_on_time");
+          }
+        } else {
+          setLocalStatus("not_done");
+        }
+        
         onUpdate?.();
         setUpdatingStatus(false);
         return;
@@ -126,6 +157,15 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
       done_on_time: "Zamanında yapıldı",
       done_late: "Geç yapıldı",
     };
+    
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'HomeworkCard.tsx:139',message:'Update successful with status, calling onUpdate',data:{homework_id:homework.id,new_status:newStatus,is_completed:isCompleted},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'E'})}).catch(()=>{});
+    // #endregion
+    
+    // Update local state to reflect the change immediately
+    setLocalStatus(newStatus);
+    setLocalIsCompleted(isCompleted);
+    
     toast.success(`Ödev durumu "${statusLabels[newStatus]}" olarak güncellendi`);
     onUpdate?.();
   };
@@ -148,7 +188,7 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
   };
 
   const getStatusBadge = () => {
-    switch (homework.status) {
+    switch (currentStatus) {
       case "done_on_time":
         return (
           <Badge variant="secondary" className="bg-success/10 text-success border-success/20">
@@ -183,7 +223,7 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
 
   return (
     <>
-      <Card className={`transition-all ${homework.status !== "not_done" ? "opacity-70" : ""} ${isOverdue ? "border-destructive/50" : ""}`}>
+      <Card className={`transition-all ${currentStatus !== "not_done" ? "opacity-70" : ""} ${isOverdue ? "border-destructive/50" : ""}`}>
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
             <div className="flex-1 min-w-0">
@@ -196,7 +236,7 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
 
               {/* Title and status */}
               <div className="flex items-start justify-between gap-2 mb-2">
-                <h4 className={`font-display font-semibold ${homework.status !== "not_done" ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                <h4 className={`font-display font-semibold ${currentStatus !== "not_done" ? "line-through text-muted-foreground" : "text-foreground"}`}>
                   {homework.title}
                 </h4>
                 <div className="flex items-center gap-2 flex-shrink-0">
@@ -263,7 +303,27 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
                     Durum
                   </Label>
                   <Select
-                    value={homework.status || "not_done"}
+                    value={(() => {
+                      // Use local state if available
+                      if (localStatus !== null) {
+                        return localStatus;
+                      }
+                      // If status field exists in homework prop, use it
+                      if (homework.status !== undefined && homework.status !== null) {
+                        return homework.status as string;
+                      }
+                      // Otherwise, derive from is_completed (migration not run yet)
+                      if (currentIsCompleted) {
+                        // Try to determine if it was done on time or late
+                        if (homework.completed_at && homework.due_at) {
+                          const completedDate = parseISO(homework.completed_at);
+                          const dueDate = parseISO(homework.due_at);
+                          return completedDate <= dueDate ? "done_on_time" : "done_late";
+                        }
+                        return "done_on_time"; // Default to done_on_time if we can't determine
+                      }
+                      return "not_done";
+                    })()}
                     onValueChange={(value) => handleStatusChange(value as HomeworkStatus)}
                     disabled={updatingStatus}
                   >
