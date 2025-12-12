@@ -45,24 +45,79 @@ export function HomeworkCard({ homework, onUpdate, isTeacher = false, isParent =
   const isDueToday = dueDate && isToday(dueDate);
 
   const handleStatusChange = async (newStatus: HomeworkStatus) => {
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'HomeworkCard.tsx:47',message:'handleStatusChange called',data:{homework_id:homework.id,current_status:homework.status,new_status:newStatus,has_status_field:!!homework.status,homework_keys:Object.keys(homework)},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+    // #endregion
+
     setUpdatingStatus(true);
     const isCompleted = newStatus !== "not_done";
     const completedAt = isCompleted ? new Date().toISOString() : null;
 
-    const { error } = await supabase
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'HomeworkCard.tsx:52',message:'Before update',data:{update_data:{status:newStatus,is_completed:isCompleted,completed_at:completedAt},homework_id:homework.id,homework_status_field:homework.status},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+    // #endregion
+
+    // Try to update with status first
+    let updateData: any = {
+      status: newStatus,
+      is_completed: isCompleted,
+      completed_at: completedAt,
+    };
+
+    let { error, data } = await supabase
       .from("homeworks")
-      .update({
-        status: newStatus,
+      .update(updateData)
+      .eq("id", homework.id)
+      .select();
+
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'HomeworkCard.tsx:75',message:'After update with status',data:{error:error?.message||null,error_code:error?.code||null,error_details:error?.details||null,data_returned:!!data},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+    // #endregion
+
+    // If error is about missing column, try without status
+    if (error && (error.message?.includes('column') || error.message?.includes('status') || error.code === '42703' || error.code === '42804')) {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'HomeworkCard.tsx:79',message:'Retrying without status field',data:{error_message:error.message,error_code:error.code},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+      // #endregion
+      
+      // Retry without status field (migration not run yet)
+      updateData = {
         is_completed: isCompleted,
         completed_at: completedAt,
-      })
-      .eq("id", homework.id);
+      };
+
+      const retryResult = await supabase
+        .from("homeworks")
+        .update(updateData)
+        .eq("id", homework.id)
+        .select();
+
+      error = retryResult.error;
+      data = retryResult.data;
+
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'HomeworkCard.tsx:95',message:'After retry without status',data:{error:error?.message||null,error_code:error?.code||null,success:!error},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+      // #endregion
+
+      if (!error) {
+        toast.warning(
+          "Ödev durumu güncellendi (sadece tamamlanma durumu). Lütfen migration'ı çalıştırın: 20251210000000_add_homework_status.sql",
+          { duration: 5000 }
+        );
+        onUpdate?.();
+        setUpdatingStatus(false);
+        return;
+      }
+    }
 
     setUpdatingStatus(false);
 
     if (error) {
       console.error("Error updating homework status:", error);
-      toast.error("Ödev durumu güncellenirken hata oluştu");
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'HomeworkCard.tsx:113',message:'Update error details',data:{error_message:error.message,error_code:error.code,error_hint:error.hint,error_details:JSON.stringify(error.details),error_full:JSON.stringify(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
+      // #endregion
+      toast.error(`Ödev durumu güncellenirken hata oluştu: ${error.message}`);
       return;
     }
 
