@@ -76,6 +76,32 @@ export function LessonStatusDialog({
     setLoading(false);
 
     if (updateError) {
+      // If lesson_status or lesson_notes columns don't exist, try updating only is_completed
+      if (updateError.code === '42703' || updateError.message?.includes('lesson_status') || updateError.message?.includes('Lesson_status') || updateError.message?.includes('Lesson_notes') || updateError.message?.includes('lesson_notes')) {
+        const fallbackData: any = {};
+        if (status === "completed") {
+          fallbackData.is_completed = true;
+        } else if (status === "not_completed") {
+          fallbackData.is_completed = false;
+        }
+        
+        const { error: fallbackError } = await supabase
+          .from("lessons")
+          .update(fallbackData)
+          .eq("id", lesson.id);
+
+        if (fallbackError) {
+          console.error("Error updating lesson:", fallbackError);
+          toast.error(`Ders güncellenirken hata: ${fallbackError.message}`);
+          return;
+        }
+        
+        toast.warning("Ders durumu güncellendi (sadece tamamlanma durumu). Lütfen migration'ı çalıştırın.");
+        onSuccess();
+        onOpenChange(false);
+        return;
+      }
+      
       console.error("Error updating lesson:", updateError);
       toast.error(`Ders güncellenirken hata: ${updateError.message}`);
       return;

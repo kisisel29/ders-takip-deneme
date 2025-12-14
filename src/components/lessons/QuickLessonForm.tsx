@@ -76,6 +76,7 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
     const endDate = new Date(startDate.getTime() + parseInt(formData.duration_minutes) * 60000);
     const endTime = endDate.toTimeString().slice(0, 5);
 
+    // Insert lesson data - exclude lesson_status and lesson_notes until migration is run
     const { error: lessonError } = await supabase.from("lessons").insert({
       student_id: formData.student_id,
       lesson_date: formData.lesson_date,
@@ -86,8 +87,9 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
       performance_note: formData.performance_note.trim() || null,
       homework_summary: formData.homework_summary.trim() || null,
       is_completed: formData.is_completed,
-      lesson_status: formData.is_completed ? 'completed' : 'planned',
-      lesson_notes: formData.performance_note.trim() || null,
+      // lesson_status and lesson_notes will be added after migration is run
+      // lesson_status: formData.is_completed ? 'completed' : 'planned',
+      // lesson_notes: formData.performance_note.trim() || null,
     });
 
     if (lessonError) {
