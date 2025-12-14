@@ -27,7 +27,7 @@ export default function WeeklySchedulePage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [schedules, setSchedules] = useState<WeeklySchedule[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedStudentId, setSelectedStudentId] = useState<string>("");
+  const [selectedStudentId, setSelectedStudentId] = useState<string>("all");
   const [tableError, setTableError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [newSchedule, setNewSchedule] = useState({
@@ -162,7 +162,7 @@ export default function WeeklySchedulePage() {
   };
 
   const handleGenerateLessons = async () => {
-    if (!selectedStudentId) {
+    if (!selectedStudentId || selectedStudentId === "all") {
       toast.error("Lütfen bir öğrenci seçin");
       return;
     }
@@ -253,7 +253,7 @@ export default function WeeklySchedulePage() {
     toast.success(`${newLessons.length} ders başarıyla planlandı`);
   };
 
-  const filteredSchedules = selectedStudentId
+  const filteredSchedules = selectedStudentId && selectedStudentId !== "all"
     ? schedules.filter((s) => s.student_id === selectedStudentId)
     : schedules;
 
@@ -351,7 +351,7 @@ export default function WeeklySchedulePage() {
               <SelectValue placeholder="Tüm öğrenciler" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Tüm Öğrenciler</SelectItem>
+              <SelectItem value="all">Tüm Öğrenciler</SelectItem>
               {students.map((student) => (
                 <SelectItem key={student.id} value={student.id}>
                   {student.first_name} {student.last_name}
@@ -360,7 +360,7 @@ export default function WeeklySchedulePage() {
             </SelectContent>
           </Select>
         </div>
-        {selectedStudentId && (
+        {selectedStudentId && selectedStudentId !== "all" && (
           <Button onClick={handleGenerateLessons} className="w-full sm:w-auto">
             <Calendar className="w-4 h-4 mr-2" />
             Sonraki 4 Hafta İçin Dersleri Planla

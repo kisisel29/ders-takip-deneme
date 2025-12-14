@@ -96,13 +96,6 @@ export function Sidebar({ isTeacher }: SidebarProps) {
       ).length;
 
       setMessageCount(unreadCount);
-
-      if (messageError || count === null) {
-        setMessageCount(0);
-        return;
-      }
-
-      setMessageCount(count);
     } catch (err) {
       console.error("Error fetching message count:", err);
       setMessageCount(0);
