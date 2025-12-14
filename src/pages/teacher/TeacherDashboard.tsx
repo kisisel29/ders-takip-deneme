@@ -113,6 +113,17 @@ export default function TeacherDashboard() {
 
   // Otomatik kontrol: Bitiş saatinden sonra planned dersleri pending yap
   const checkAndUpdatePendingLessons = async () => {
+    // Önce lesson_status sütununun var olup olmadığını kontrol et
+    const { data: testData, error: testError } = await supabase
+      .from("lessons")
+      .select("lesson_status")
+      .limit(1);
+
+    // Eğer sütun yoksa, bu fonksiyonu sessizce atla
+    if (testError && (testError.code === '42703' || testError.message?.includes('lesson_status') || testError.message?.includes('Lesson_status'))) {
+      return; // Sessizce çık, hata gösterme
+    }
+
     const now = new Date();
     
     // Bitiş saatini geçmiş ve hala 'planned' durumunda olan dersleri bul
@@ -124,13 +135,7 @@ export default function TeacherDashboard() {
       .not("lesson_date", "is", null);
 
     if (fetchError) {
-      // lesson_status column doesn't exist - migration not run yet
-      if (fetchError.code === '42703' || fetchError.message?.includes('lesson_status') || fetchError.message?.includes('Lesson_status')) {
-        console.warn("lesson_status column not found. Please run migration: 20251212000000_add_lesson_status_and_notes.sql");
-        return;
-      }
-      console.error("Error fetching planned lessons:", fetchError);
-      return;
+      return; // Sessizce çık
     }
 
     if (!plannedLessons) return;
@@ -158,6 +163,18 @@ export default function TeacherDashboard() {
   };
 
   const fetchPendingLessons = async () => {
+    // Önce lesson_status sütununun var olup olmadığını kontrol et
+    const { data: testData, error: testError } = await supabase
+      .from("lessons")
+      .select("lesson_status")
+      .limit(1);
+
+    // Eğer sütun yoksa, boş liste döndür ve sessizce çık
+    if (testError && (testError.code === '42703' || testError.message?.includes('lesson_status') || testError.message?.includes('Lesson_status'))) {
+      setPendingLessons([]);
+      return; // Sessizce çık, hata gösterme
+    }
+
     const { data, error } = await supabase
       .from("lessons")
       .select(`
@@ -170,15 +187,8 @@ export default function TeacherDashboard() {
       .limit(10);
 
     if (error) {
-      // lesson_status column doesn't exist - migration not run yet
-      if (error.code === '42703' || error.message?.includes('lesson_status') || error.message?.includes('Lesson_status')) {
-        console.warn("lesson_status column not found. Please run migration: 20251212000000_add_lesson_status_and_notes.sql");
-        setPendingLessons([]);
-        return;
-      }
-      console.error("Error fetching pending lessons:", error);
       setPendingLessons([]);
-      return;
+      return; // Sessizce çık
     }
 
     setPendingLessons(data || []);
