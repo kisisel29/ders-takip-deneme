@@ -23,27 +23,37 @@ const DAYS_OF_WEEK = [
 ];
 
 export default function WeeklySchedulePage() {
-  const { user } = useAuth();
-  const [students, setStudents] = useState<Student[]>([]);
-  const [schedules, setSchedules] = useState<WeeklySchedule[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedStudentId, setSelectedStudentId] = useState<string>("");
-  const [tableError, setTableError] = useState<string | null>(null);
-  const [newSchedule, setNewSchedule] = useState({
-    student_id: "",
-    day_of_week: "1",
-    start_time: "09:00",
-    duration_minutes: "60",
-  });
+  const { user, loading: authLoading } = useAuth();
+    const [students, setStudents] = useState<Student[]>([]);
+    const [schedules, setSchedules] = useState<WeeklySchedule[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [selectedStudentId, setSelectedStudentId] = useState<string>("");
+    const [tableError, setTableError] = useState<string | null>(null);
+    const [newSchedule, setNewSchedule] = useState({
+      student_id: "",
+      day_of_week: "1",
+      start_time: "09:00",
+      duration_minutes: "60",
+    });
 
   useEffect(() => {
+    console.log("WeeklySchedulePage: useEffect triggered", { authLoading, hasUser: !!user });
+    
+    // Auth yüklenene kadar bekle
+    if (authLoading) {
+      console.log("WeeklySchedulePage: Auth still loading, waiting...");
+      return;
+    }
+
     if (user) {
+      console.log("WeeklySchedulePage: User found, fetching data...");
       fetchStudents();
       fetchSchedules();
     } else {
+      console.log("WeeklySchedulePage: No user, setting loading to false");
       setLoading(false);
     }
-  }, [user]);
+  }, [user, authLoading]);
 
   const fetchStudents = async () => {
     try {
@@ -267,11 +277,15 @@ export default function WeeklySchedulePage() {
     schedules: filteredSchedules.filter((s) => s.day_of_week === day.value),
   }));
 
-  if (loading) {
+  console.log("WeeklySchedulePage: Render", { authLoading, loading, hasUser: !!user });
+
+  if (authLoading || loading) {
+    console.log("WeeklySchedulePage: Showing loading state");
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="ml-3 text-muted-foreground">Yükleniyor...</p>
         </div>
       </DashboardLayout>
     );
@@ -295,12 +309,21 @@ export default function WeeklySchedulePage() {
     );
   }
 
+  console.log("WeeklySchedulePage: Rendering main content", { studentsCount: students.length, schedulesCount: schedules.length });
+
   return (
     <DashboardLayout>
       <PageHeader
         title="Haftalık Ders Programı"
         description="Öğrencilerinizin haftalık ders programını oluşturun ve otomatik ders planlaması yapın"
       />
+      
+      {/* Debug: Sayfa render ediliyor mu kontrolü */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="mb-4 p-2 bg-blue-100 text-blue-800 text-xs rounded">
+          Debug: Sayfa render edildi - Öğrenci: {students.length}, Program: {schedules.length}
+        </div>
+      )}
 
       {/* Migration Error Alert */}
       {tableError && (
