@@ -71,10 +71,23 @@ export default function TeacherDashboard() {
   };
 
   const fetchRecentLessons = async () => {
+    // Select only columns that definitely exist (exclude lesson_status and lesson_notes for now)
     const { data, error } = await supabase
       .from("lessons")
       .select(`
-        *,
+        id,
+        student_id,
+        lesson_date,
+        start_time,
+        end_time,
+        duration_minutes,
+        topics_covered,
+        performance_note,
+        homework_summary,
+        next_lesson_at,
+        is_completed,
+        scheduled_lesson_id,
+        created_at,
         students(first_name, last_name)
       `)
       .order("lesson_date", { ascending: false })
@@ -82,11 +95,6 @@ export default function TeacherDashboard() {
       .limit(3);
 
     if (error) {
-      // lesson_status column doesn't exist - silently skip
-      if (error.code === '42703' || error.message?.includes('lesson_status') || error.message?.includes('Lesson_status')) {
-        setRecentLessons([]);
-        return;
-      }
       console.error("Error fetching recent lessons:", error);
       setRecentLessons([]);
       return;
@@ -98,10 +106,23 @@ export default function TeacherDashboard() {
   const fetchUpcomingLessons = async () => {
     const today = new Date().toISOString();
     
+    // Select only columns that definitely exist (exclude lesson_status and lesson_notes for now)
     const { data, error } = await supabase
       .from("lessons")
       .select(`
-        *,
+        id,
+        student_id,
+        lesson_date,
+        start_time,
+        end_time,
+        duration_minutes,
+        topics_covered,
+        performance_note,
+        homework_summary,
+        next_lesson_at,
+        is_completed,
+        scheduled_lesson_id,
+        created_at,
         students(first_name, last_name)
       `)
       .not("next_lesson_at", "is", null)
@@ -110,11 +131,6 @@ export default function TeacherDashboard() {
       .limit(5);
 
     if (error) {
-      // lesson_status column doesn't exist - silently skip
-      if (error.code === '42703' || error.message?.includes('lesson_status') || error.message?.includes('Lesson_status')) {
-        setUpcomingLessons([]);
-        return;
-      }
       console.error("Error fetching upcoming lessons:", error);
       setUpcomingLessons([]);
       return;
@@ -141,7 +157,7 @@ export default function TeacherDashboard() {
     // Bitiş saatini geçmiş ve hala 'planned' durumunda olan dersleri bul
     const { data: plannedLessons, error: fetchError } = await supabase
       .from("lessons")
-      .select("*")
+      .select("id, lesson_date, end_time, lesson_status")
       .eq("lesson_status", "planned")
       .not("end_time", "is", null)
       .not("lesson_date", "is", null);
@@ -190,7 +206,21 @@ export default function TeacherDashboard() {
     const { data, error } = await supabase
       .from("lessons")
       .select(`
-        *,
+        id,
+        student_id,
+        lesson_date,
+        start_time,
+        end_time,
+        duration_minutes,
+        topics_covered,
+        performance_note,
+        homework_summary,
+        next_lesson_at,
+        is_completed,
+        scheduled_lesson_id,
+        lesson_status,
+        lesson_notes,
+        created_at,
         students(first_name, last_name)
       `)
       .eq("lesson_status", "pending")
