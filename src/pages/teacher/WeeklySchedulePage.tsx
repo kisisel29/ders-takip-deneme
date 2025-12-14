@@ -68,13 +68,9 @@ export default function WeeklySchedulePage() {
 
       if (error) {
         console.error("Error fetching schedules:", error);
-        // Check if table doesn't exist
         if (error.code === 'PGRST205' || error.message?.includes('weekly_schedules')) {
-          setTableError("weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın: 20251211000000_add_weekly_schedule_and_lesson_completion.sql");
-          toast.error(
-            "weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın.",
-            { duration: 10000 }
-          );
+          setTableError("weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın.");
+          toast.error("weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın.", { duration: 10000 });
         } else {
           toast.error("Program yüklenirken hata oluştu");
           setTableError(null);
@@ -94,26 +90,14 @@ export default function WeeklySchedulePage() {
   };
 
   useEffect(() => {
-    try {
-      console.log("WeeklySchedulePage: useEffect triggered", { authLoading, hasUser: !!user });
-      
-      // Auth yüklenene kadar bekle
-      if (authLoading) {
-        console.log("WeeklySchedulePage: Auth still loading, waiting...");
-        return;
-      }
+    if (authLoading) {
+      return;
+    }
 
-      if (user) {
-        console.log("WeeklySchedulePage: User found, fetching data...");
-        fetchStudents();
-        fetchSchedules();
-      } else {
-        console.log("WeeklySchedulePage: No user, setting loading to false");
-        setLoading(false);
-      }
-    } catch (err) {
-      console.error("WeeklySchedulePage: Error in useEffect", err);
-      setError("Sayfa yüklenirken bir hata oluştu");
+    if (user) {
+      fetchStudents();
+      fetchSchedules();
+    } else {
       setLoading(false);
     }
   }, [user, authLoading]);
@@ -192,28 +176,24 @@ export default function WeeklySchedulePage() {
       return;
     }
 
-    // Generate lessons for the next 4 weeks
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const lessons: any[] = [];
 
     for (let week = 0; week < 4; week++) {
       for (const schedule of studentSchedules) {
-        // Calculate the next occurrence of this day of week
-        const currentDay = today.getDay(); // 0 = Sunday, 6 = Saturday
+        const currentDay = today.getDay();
         let daysUntilNext = (schedule.day_of_week - currentDay + 7) % 7;
         
-        // If it's the same day, check if time has passed
         if (daysUntilNext === 0) {
           const [hours, minutes] = schedule.start_time.split(":").map(Number);
           const scheduleTime = new Date(today);
           scheduleTime.setHours(hours, minutes, 0, 0);
           if (scheduleTime < new Date()) {
-            daysUntilNext = 7; // Move to next week
+            daysUntilNext = 7;
           }
         }
         
-        // If daysUntilNext is 0 and we're in a future week, add 7 days
         if (daysUntilNext === 0 && week > 0) {
           daysUntilNext = 7;
         }
@@ -221,7 +201,6 @@ export default function WeeklySchedulePage() {
         const lessonDate = new Date(today);
         lessonDate.setDate(today.getDate() + week * 7 + daysUntilNext);
 
-        // Skip if date is in the past
         if (lessonDate < today) continue;
 
         const [hours, minutes] = schedule.start_time.split(":").map(Number);
@@ -238,12 +217,11 @@ export default function WeeklySchedulePage() {
           duration_minutes: schedule.duration_minutes,
           is_completed: false,
           scheduled_lesson_id: schedule.id,
-          lesson_status: 'planned', // Yeni planlanan dersler 'planned' durumunda
+          lesson_status: 'planned',
         });
       }
     }
 
-    // Check for existing lessons to avoid duplicates
     const existingLessons = await supabase
       .from("lessons")
       .select("lesson_date, start_time, student_id")
@@ -284,7 +262,6 @@ export default function WeeklySchedulePage() {
     schedules: filteredSchedules.filter((s) => s.day_of_week === day.value),
   }));
 
-  // Hata durumunda göster
   if (error) {
     return (
       <DashboardLayout>
@@ -353,14 +330,6 @@ export default function WeeklySchedulePage() {
         description="Öğrencilerinizin haftalık ders programını oluşturun ve otomatik ders planlaması yapın"
       />
       
-      {/* Test: Sayfa render ediliyor mu kontrolü - HER ZAMAN GÖSTER */}
-      <div className="mb-4 p-3 bg-green-100 dark:bg-green-900 border border-green-300 dark:border-green-700 rounded-lg">
-        <p className="text-green-800 dark:text-green-200 font-semibold">
-          ✓ Sayfa yüklendi! Öğrenci sayısı: {students.length}, Program sayısı: {schedules.length}
-        </p>
-      </div>
-
-      {/* Migration Error Alert */}
       {tableError && (
         <Card className="mb-6 border-destructive bg-destructive/10">
           <CardContent className="pt-6">
@@ -368,19 +337,12 @@ export default function WeeklySchedulePage() {
               <div className="flex-1">
                 <h3 className="font-semibold text-destructive mb-2">Migration Gerekli</h3>
                 <p className="text-sm text-muted-foreground">{tableError}</p>
-                <p className="text-sm text-muted-foreground mt-2">
-                  Supabase Dashboard'dan SQL Editor'ü açın ve migration dosyasını çalıştırın:
-                  <code className="block mt-1 p-2 bg-background rounded text-xs">
-                    supabase/migrations/20251211000000_add_weekly_schedule_and_lesson_completion.sql
-                  </code>
-                </p>
               </div>
             </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Student Filter and Generate Button */}
       <div className="mb-6 flex flex-col sm:flex-row gap-4 items-end">
         <div className="flex-1">
           <Label htmlFor="student-filter">Öğrenci Filtrele</Label>
@@ -406,7 +368,6 @@ export default function WeeklySchedulePage() {
         )}
       </div>
 
-      {/* Add New Schedule */}
       <Card className="mb-6">
         <CardHeader>
           <CardTitle>Yeni Program Ekle</CardTitle>
@@ -481,7 +442,6 @@ export default function WeeklySchedulePage() {
         </CardContent>
       </Card>
 
-      {/* Weekly Schedule Display */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {groupedSchedules.map(({ day, schedules: daySchedules }) => (
           <Card key={day.value}>
@@ -551,4 +511,3 @@ export default function WeeklySchedulePage() {
     </DashboardLayout>
   );
 }
-
