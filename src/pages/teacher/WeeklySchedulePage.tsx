@@ -118,62 +118,6 @@ export default function WeeklySchedulePage() {
     }
   }, [user, authLoading]);
 
-  const fetchStudents = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("students")
-        .select("*")
-        .eq("is_active", true)
-        .order("first_name", { ascending: true });
-
-      if (error) {
-        console.error("Error fetching students:", error);
-        toast.error("Öğrenciler yüklenirken hata oluştu");
-        return;
-      }
-      setStudents(data || []);
-    } catch (err) {
-      console.error("Unexpected error:", err);
-      toast.error("Beklenmeyen bir hata oluştu");
-    }
-  };
-
-  const fetchSchedules = async () => {
-    setLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from("weekly_schedules")
-        .select("*")
-        .order("day_of_week", { ascending: true })
-        .order("start_time", { ascending: true });
-
-      if (error) {
-        console.error("Error fetching schedules:", error);
-        // Check if table doesn't exist
-        if (error.code === 'PGRST205' || error.message?.includes('weekly_schedules')) {
-          setTableError("weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın: 20251211000000_add_weekly_schedule_and_lesson_completion.sql");
-          toast.error(
-            "weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın.",
-            { duration: 10000 }
-          );
-        } else {
-          toast.error("Program yüklenirken hata oluştu");
-          setTableError(null);
-        }
-        setSchedules([]);
-      } else {
-        setTableError(null);
-        setSchedules(data || []);
-      }
-    } catch (err) {
-      console.error("Unexpected error:", err);
-      toast.error("Beklenmeyen bir hata oluştu");
-      setSchedules([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleAddSchedule = async () => {
     if (!newSchedule.student_id) {
       toast.error("Lütfen bir öğrenci seçin");
