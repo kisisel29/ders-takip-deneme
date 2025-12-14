@@ -68,9 +68,11 @@ export type Database = {
           end_time: string | null
           homework_summary: string | null
           id: string
+          is_completed: boolean | null
           lesson_date: string
           next_lesson_at: string | null
           performance_note: string | null
+          scheduled_lesson_id: string | null
           start_time: string | null
           student_id: string
           topics_covered: string | null
@@ -81,9 +83,11 @@ export type Database = {
           end_time?: string | null
           homework_summary?: string | null
           id?: string
+          is_completed?: boolean | null
           lesson_date: string
           next_lesson_at?: string | null
           performance_note?: string | null
+          scheduled_lesson_id?: string | null
           start_time?: string | null
           student_id: string
           topics_covered?: string | null
@@ -94,9 +98,11 @@ export type Database = {
           end_time?: string | null
           homework_summary?: string | null
           id?: string
+          is_completed?: boolean | null
           lesson_date?: string
           next_lesson_at?: string | null
           performance_note?: string | null
+          scheduled_lesson_id?: string | null
           start_time?: string | null
           student_id?: string
           topics_covered?: string | null
@@ -104,6 +110,54 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "lessons_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lessons_scheduled_lesson_id_fkey"
+            columns: ["scheduled_lesson_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_schedules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_schedules: {
+        Row: {
+          created_at: string | null
+          day_of_week: number
+          duration_minutes: number
+          id: string
+          is_active: boolean | null
+          start_time: string
+          student_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          day_of_week: number
+          duration_minutes?: number
+          id?: string
+          is_active?: boolean | null
+          start_time: string
+          student_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          day_of_week?: number
+          duration_minutes?: number
+          id?: string
+          is_active?: boolean | null
+          start_time?: string
+          student_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_schedules_student_id_fkey"
             columns: ["student_id"]
             isOneToOne: false
             referencedRelation: "students"
