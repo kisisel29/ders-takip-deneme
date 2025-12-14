@@ -24,33 +24,96 @@ const DAYS_OF_WEEK = [
 
 export default function WeeklySchedulePage() {
   const { user, loading: authLoading } = useAuth();
-    const [students, setStudents] = useState<Student[]>([]);
-    const [schedules, setSchedules] = useState<WeeklySchedule[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [selectedStudentId, setSelectedStudentId] = useState<string>("");
-    const [tableError, setTableError] = useState<string | null>(null);
-    const [newSchedule, setNewSchedule] = useState({
-      student_id: "",
-      day_of_week: "1",
-      start_time: "09:00",
-      duration_minutes: "60",
-    });
+  const [students, setStudents] = useState<Student[]>([]);
+  const [schedules, setSchedules] = useState<WeeklySchedule[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedStudentId, setSelectedStudentId] = useState<string>("");
+  const [tableError, setTableError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [newSchedule, setNewSchedule] = useState({
+    student_id: "",
+    day_of_week: "1",
+    start_time: "09:00",
+    duration_minutes: "60",
+  });
+
+  const fetchStudents = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("students")
+        .select("*")
+        .eq("is_active", true)
+        .order("first_name", { ascending: true });
+
+      if (error) {
+        console.error("Error fetching students:", error);
+        toast.error("Öğrenciler yüklenirken hata oluştu");
+        return;
+      }
+      setStudents(data || []);
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast.error("Beklenmeyen bir hata oluştu");
+    }
+  };
+
+  const fetchSchedules = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("weekly_schedules")
+        .select("*")
+        .order("day_of_week", { ascending: true })
+        .order("start_time", { ascending: true });
+
+      if (error) {
+        console.error("Error fetching schedules:", error);
+        // Check if table doesn't exist
+        if (error.code === 'PGRST205' || error.message?.includes('weekly_schedules')) {
+          setTableError("weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın: 20251211000000_add_weekly_schedule_and_lesson_completion.sql");
+          toast.error(
+            "weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın.",
+            { duration: 10000 }
+          );
+        } else {
+          toast.error("Program yüklenirken hata oluştu");
+          setTableError(null);
+        }
+        setSchedules([]);
+      } else {
+        setTableError(null);
+        setSchedules(data || []);
+      }
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast.error("Beklenmeyen bir hata oluştu");
+      setSchedules([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    console.log("WeeklySchedulePage: useEffect triggered", { authLoading, hasUser: !!user });
-    
-    // Auth yüklenene kadar bekle
-    if (authLoading) {
-      console.log("WeeklySchedulePage: Auth still loading, waiting...");
-      return;
-    }
+    try {
+      console.log("WeeklySchedulePage: useEffect triggered", { authLoading, hasUser: !!user });
+      
+      // Auth yüklenene kadar bekle
+      if (authLoading) {
+        console.log("WeeklySchedulePage: Auth still loading, waiting...");
+        return;
+      }
 
-    if (user) {
-      console.log("WeeklySchedulePage: User found, fetching data...");
-      fetchStudents();
-      fetchSchedules();
-    } else {
-      console.log("WeeklySchedulePage: No user, setting loading to false");
+      if (user) {
+        console.log("WeeklySchedulePage: User found, fetching data...");
+        fetchStudents();
+        fetchSchedules();
+      } else {
+        console.log("WeeklySchedulePage: No user, setting loading to false");
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error("WeeklySchedulePage: Error in useEffect", err);
+      setError("Sayfa yüklenirken bir hata oluştu");
       setLoading(false);
     }
   }, [user, authLoading]);
@@ -277,10 +340,40 @@ export default function WeeklySchedulePage() {
     schedules: filteredSchedules.filter((s) => s.day_of_week === day.value),
   }));
 
-  console.log("WeeklySchedulePage: Render", { authLoading, loading, hasUser: !!user });
+  // Hata durumunda göster
+  if (error) {
+    return (
+      <DashboardLayout>
+        <PageHeader
+          title="Haftalık Ders Programı"
+          description="Öğrencilerinizin haftalık ders programını oluşturun ve otomatik ders planlaması yapın"
+        />
+        <Card className="border-destructive">
+          <CardContent className="pt-6">
+            <div className="text-center py-8">
+              <p className="text-destructive font-semibold mb-2">Hata</p>
+              <p className="text-muted-foreground">{error}</p>
+              <Button 
+                onClick={() => {
+                  setError(null);
+                  setLoading(true);
+                  if (user) {
+                    fetchStudents();
+                    fetchSchedules();
+                  }
+                }} 
+                className="mt-4"
+              >
+                Tekrar Dene
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </DashboardLayout>
+    );
+  }
 
   if (authLoading || loading) {
-    console.log("WeeklySchedulePage: Showing loading state");
     return (
       <DashboardLayout>
         <div className="flex items-center justify-center py-12">
@@ -309,8 +402,6 @@ export default function WeeklySchedulePage() {
     );
   }
 
-  console.log("WeeklySchedulePage: Rendering main content", { studentsCount: students.length, schedulesCount: schedules.length });
-
   return (
     <DashboardLayout>
       <PageHeader
@@ -318,12 +409,12 @@ export default function WeeklySchedulePage() {
         description="Öğrencilerinizin haftalık ders programını oluşturun ve otomatik ders planlaması yapın"
       />
       
-      {/* Debug: Sayfa render ediliyor mu kontrolü */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="mb-4 p-2 bg-blue-100 text-blue-800 text-xs rounded">
-          Debug: Sayfa render edildi - Öğrenci: {students.length}, Program: {schedules.length}
-        </div>
-      )}
+      {/* Test: Sayfa render ediliyor mu kontrolü - HER ZAMAN GÖSTER */}
+      <div className="mb-4 p-3 bg-green-100 dark:bg-green-900 border border-green-300 dark:border-green-700 rounded-lg">
+        <p className="text-green-800 dark:text-green-200 font-semibold">
+          ✓ Sayfa yüklendi! Öğrenci sayısı: {students.length}, Program sayısı: {schedules.length}
+        </p>
+      </div>
 
       {/* Migration Error Alert */}
       {tableError && (
