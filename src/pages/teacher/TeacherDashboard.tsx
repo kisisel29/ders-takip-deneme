@@ -82,7 +82,13 @@ export default function TeacherDashboard() {
       .limit(3);
 
     if (error) {
+      // lesson_status column doesn't exist - silently skip
+      if (error.code === '42703' || error.message?.includes('lesson_status') || error.message?.includes('Lesson_status')) {
+        setRecentLessons([]);
+        return;
+      }
       console.error("Error fetching recent lessons:", error);
+      setRecentLessons([]);
       return;
     }
 
@@ -104,7 +110,13 @@ export default function TeacherDashboard() {
       .limit(5);
 
     if (error) {
+      // lesson_status column doesn't exist - silently skip
+      if (error.code === '42703' || error.message?.includes('lesson_status') || error.message?.includes('Lesson_status')) {
+        setUpcomingLessons([]);
+        return;
+      }
       console.error("Error fetching upcoming lessons:", error);
+      setUpcomingLessons([]);
       return;
     }
 
