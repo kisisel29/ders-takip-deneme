@@ -4,13 +4,16 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { QuickLessonForm } from "@/components/lessons/QuickLessonForm";
 import { LessonCard } from "@/components/lessons/LessonCard";
+import { LessonStatusDialog } from "@/components/lessons/LessonStatusDialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Users, BookOpen, ClipboardList, Calendar, Clock } from "lucide-react";
+import { Users, BookOpen, ClipboardList, Calendar, Clock, AlertCircle, Edit } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { tr } from "date-fns/locale";
-import type { LessonWithStudent, Homework } from "@/types/database";
+import type { LessonWithStudent, Homework, Lesson } from "@/types/database";
 
 export default function TeacherDashboard() {
   const { profile } = useAuth();
@@ -22,11 +25,24 @@ export default function TeacherDashboard() {
   });
   const [recentLessons, setRecentLessons] = useState<LessonWithStudent[]>([]);
   const [upcomingLessons, setUpcomingLessons] = useState<LessonWithStudent[]>([]);
+  const [pendingLessons, setPendingLessons] = useState<LessonWithStudent[]>([]);
+  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+  const [statusDialogOpen, setStatusDialogOpen] = useState(false);
 
   useEffect(() => {
+    checkAndUpdatePendingLessons();
     fetchStats();
     fetchRecentLessons();
     fetchUpcomingLessons();
+    fetchPendingLessons();
+    
+    // Her 5 dakikada bir kontrol et
+    const interval = setInterval(() => {
+      checkAndUpdatePendingLessons();
+      fetchPendingLessons();
+    }, 5 * 60 * 1000);
+
+    return () => clearInterval(interval);
   }, []);
 
   const fetchStats = async () => {
@@ -95,6 +111,78 @@ export default function TeacherDashboard() {
     setUpcomingLessons(data || []);
   };
 
+  // Otomatik kontrol: Bitiş saatinden sonra planned dersleri pending yap
+  const checkAndUpdatePendingLessons = async () => {
+    const now = new Date();
+    
+    // Bitiş saatini geçmiş ve hala 'planned' durumunda olan dersleri bul
+    const { data: plannedLessons, error: fetchError } = await supabase
+      .from("lessons")
+      .select("*")
+      .eq("lesson_status", "planned")
+      .not("end_time", "is", null)
+      .not("lesson_date", "is", null);
+
+    if (fetchError) {
+      console.error("Error fetching planned lessons:", fetchError);
+      return;
+    }
+
+    if (!plannedLessons) return;
+
+    const lessonsToUpdate = plannedLessons.filter((lesson) => {
+      if (!lesson.lesson_date || !lesson.end_time) return false;
+      
+      const endDateTime = new Date(`${lesson.lesson_date}T${lesson.end_time}`);
+      return endDateTime < now;
+    });
+
+    if (lessonsToUpdate.length > 0) {
+      const { error: updateError } = await supabase
+        .from("lessons")
+        .update({ lesson_status: "pending" })
+        .in(
+          "id",
+          lessonsToUpdate.map((l) => l.id)
+        );
+
+      if (updateError) {
+        console.error("Error updating pending lessons:", updateError);
+      }
+    }
+  };
+
+  const fetchPendingLessons = async () => {
+    const { data, error } = await supabase
+      .from("lessons")
+      .select(`
+        *,
+        students(first_name, last_name)
+      `)
+      .eq("lesson_status", "pending")
+      .order("lesson_date", { ascending: true })
+      .order("start_time", { ascending: true })
+      .limit(10);
+
+    if (error) {
+      console.error("Error fetching pending lessons:", error);
+      return;
+    }
+
+    setPendingLessons(data || []);
+  };
+
+  const handlePendingLessonClick = (lesson: LessonWithStudent) => {
+    setSelectedLesson(lesson);
+    setStatusDialogOpen(true);
+  };
+
+  const handleStatusDialogSuccess = () => {
+    fetchPendingLessons();
+    fetchRecentLessons();
+    fetchStats();
+  };
+
   const handleLessonAdded = () => {
     fetchStats();
     fetchRecentLessons();
@@ -140,6 +228,57 @@ export default function TeacherDashboard() {
           description="yapılan ders"
         />
       </div>
+
+      {/* Bekleyen Dersler Uyarıları */}
+      {pendingLessons.length > 0 && (
+        <Card className="mb-6 border-amber-500 bg-amber-50 dark:bg-amber-950/20">
+          <CardHeader className="pb-3">
+            <CardTitle className="font-display flex items-center gap-2 text-amber-900 dark:text-amber-100">
+              <AlertCircle className="w-5 h-5" />
+              Bekleyen Dersler ({pendingLessons.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {pendingLessons.map((lesson) => {
+                const studentName = lesson.students
+                  ? `${lesson.students.first_name} ${lesson.students.last_name}`
+                  : "Bilinmeyen Öğrenci";
+                const lessonTime = lesson.start_time
+                  ? lesson.start_time.slice(0, 5)
+                  : "";
+
+                return (
+                  <Alert
+                    key={lesson.id}
+                    className="cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-950/40 transition-colors"
+                    onClick={() => handlePendingLessonClick(lesson)}
+                  >
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription className="flex items-center justify-between">
+                      <span>
+                        Bugün <strong>{studentName}</strong> ile <strong>{lessonTime}</strong> dersinin bilgilerini girdin mi?
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="ml-2"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePendingLessonClick(lesson);
+                        }}
+                      >
+                        <Edit className="w-4 h-4 mr-1" />
+                        Düzenle
+                      </Button>
+                    </AlertDescription>
+                  </Alert>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Quick Lesson Form */}
@@ -215,6 +354,21 @@ export default function TeacherDashboard() {
           </Card>
         </div>
       </div>
+
+      {/* Ders Durumu Dialog */}
+      {selectedLesson && (
+        <LessonStatusDialog
+          open={statusDialogOpen}
+          onOpenChange={setStatusDialogOpen}
+          lesson={selectedLesson}
+          studentName={
+            selectedLesson.students
+              ? `${selectedLesson.students.first_name} ${selectedLesson.students.last_name}`
+              : undefined
+          }
+          onSuccess={handleStatusDialogSuccess}
+        />
+      )}
     </DashboardLayout>
   );
 }

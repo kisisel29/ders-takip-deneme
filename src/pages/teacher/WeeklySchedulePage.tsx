@@ -234,6 +234,7 @@ export default function WeeklySchedulePage() {
           duration_minutes: schedule.duration_minutes,
           is_completed: false,
           scheduled_lesson_id: schedule.id,
+          lesson_status: 'planned', // Yeni planlanan dersler 'planned' durumunda
         });
       }
     }

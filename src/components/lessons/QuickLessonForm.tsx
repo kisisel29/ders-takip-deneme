@@ -86,6 +86,8 @@ export function QuickLessonForm({ onSuccess, preselectedStudentId }: QuickLesson
       performance_note: formData.performance_note.trim() || null,
       homework_summary: formData.homework_summary.trim() || null,
       is_completed: formData.is_completed,
+      lesson_status: formData.is_completed ? 'completed' : 'planned',
+      lesson_notes: formData.performance_note.trim() || null,
     });
 
     if (lessonError) {

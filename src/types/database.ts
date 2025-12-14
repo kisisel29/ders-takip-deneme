@@ -10,6 +10,20 @@ export interface Student {
   is_active: boolean;
 }
 
+export interface WeeklySchedule {
+  id: string;
+  student_id: string;
+  day_of_week: number; // 0 = Sunday, 6 = Saturday
+  start_time: string;
+  duration_minutes: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type HomeworkStatus = 'not_done' | 'done_on_time' | 'done_late';
+export type LessonStatus = 'planned' | 'pending' | 'completed' | 'not_completed';
+
 export interface Lesson {
   id: string;
   student_id: string;
@@ -23,21 +37,10 @@ export interface Lesson {
   next_lesson_at: string | null;
   is_completed: boolean;
   scheduled_lesson_id: string | null;
+  lesson_status: LessonStatus;
+  lesson_notes: string | null;
   created_at: string;
 }
-
-export interface WeeklySchedule {
-  id: string;
-  student_id: string;
-  day_of_week: number; // 0 = Sunday, 6 = Saturday
-  start_time: string;
-  duration_minutes: number;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export type HomeworkStatus = 'not_done' | 'done_on_time' | 'done_late';
 
 export interface Homework {
   id: string;
@@ -74,4 +77,5 @@ export interface LessonWithStudent extends Lesson {
     last_name: string;
   };
 }
+
 

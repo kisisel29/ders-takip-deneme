@@ -70,6 +70,8 @@ export type Database = {
           id: string
           is_completed: boolean | null
           lesson_date: string
+          lesson_notes: string | null
+          lesson_status: Database["public"]["Enums"]["lesson_status"] | null
           next_lesson_at: string | null
           performance_note: string | null
           scheduled_lesson_id: string | null
@@ -85,6 +87,8 @@ export type Database = {
           id?: string
           is_completed?: boolean | null
           lesson_date: string
+          lesson_notes?: string | null
+          lesson_status?: Database["public"]["Enums"]["lesson_status"] | null
           next_lesson_at?: string | null
           performance_note?: string | null
           scheduled_lesson_id?: string | null
@@ -100,6 +104,8 @@ export type Database = {
           id?: string
           is_completed?: boolean | null
           lesson_date?: string
+          lesson_notes?: string | null
+          lesson_status?: Database["public"]["Enums"]["lesson_status"] | null
           next_lesson_at?: string | null
           performance_note?: string | null
           scheduled_lesson_id?: string | null
@@ -306,6 +312,7 @@ export type Database = {
     }
     Enums: {
       app_role: "teacher" | "parent"
+      lesson_status: "planned" | "pending" | "completed" | "not_completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -434,6 +441,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["teacher", "parent"],
+      lesson_status: ["planned", "pending", "completed", "not_completed"],
     },
   },
 } as const
