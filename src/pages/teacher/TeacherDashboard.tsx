@@ -124,6 +124,11 @@ export default function TeacherDashboard() {
       .not("lesson_date", "is", null);
 
     if (fetchError) {
+      // lesson_status column doesn't exist - migration not run yet
+      if (fetchError.code === '42703' || fetchError.message?.includes('lesson_status') || fetchError.message?.includes('Lesson_status')) {
+        console.warn("lesson_status column not found. Please run migration: 20251212000000_add_lesson_status_and_notes.sql");
+        return;
+      }
       console.error("Error fetching planned lessons:", fetchError);
       return;
     }
@@ -165,7 +170,14 @@ export default function TeacherDashboard() {
       .limit(10);
 
     if (error) {
+      // lesson_status column doesn't exist - migration not run yet
+      if (error.code === '42703' || error.message?.includes('lesson_status') || error.message?.includes('Lesson_status')) {
+        console.warn("lesson_status column not found. Please run migration: 20251212000000_add_lesson_status_and_notes.sql");
+        setPendingLessons([]);
+        return;
+      }
       console.error("Error fetching pending lessons:", error);
+      setPendingLessons([]);
       return;
     }
 
