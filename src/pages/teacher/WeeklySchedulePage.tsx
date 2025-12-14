@@ -23,13 +23,7 @@ const DAYS_OF_WEEK = [
 ];
 
 export default function WeeklySchedulePage() {
-  // #region agent log
-  fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:25',message:'Component render started',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'A'})}).catch(()=>{});
-  // #endregion
   const { user } = useAuth();
-  // #region agent log
-  fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:27',message:'useAuth result',data:{userExists:!!user,userId:user?.id},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'A'})}).catch(()=>{});
-  // #endregion
   const [students, setStudents] = useState<Student[]>([]);
   const [schedules, setSchedules] = useState<WeeklySchedule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,75 +37,68 @@ export default function WeeklySchedulePage() {
   });
 
   useEffect(() => {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:38',message:'useEffect triggered',data:{userExists:!!user},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'D'})}).catch(()=>{});
-    // #endregion
     if (user) {
       fetchStudents();
       fetchSchedules();
     } else {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:42',message:'User is null, setting loading to false',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'D'})}).catch(()=>{});
-      // #endregion
       setLoading(false);
     }
   }, [user]);
 
   const fetchStudents = async () => {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:45',message:'fetchStudents called',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'B'})}).catch(()=>{});
-    // #endregion
-    const { data, error } = await supabase
-      .from("students")
-      .select("*")
-      .eq("is_active", true)
-      .order("first_name", { ascending: true });
+    try {
+      const { data, error } = await supabase
+        .from("students")
+        .select("*")
+        .eq("is_active", true)
+        .order("first_name", { ascending: true });
 
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:52',message:'fetchStudents result',data:{hasError:!!error,errorMessage:error?.message,dataCount:data?.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'B'})}).catch(()=>{});
-    // #endregion
-    if (error) {
-      console.error("Error fetching students:", error);
-      return;
+      if (error) {
+        console.error("Error fetching students:", error);
+        toast.error("Öğrenciler yüklenirken hata oluştu");
+        return;
+      }
+      setStudents(data || []);
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast.error("Beklenmeyen bir hata oluştu");
     }
-    setStudents(data || []);
   };
 
   const fetchSchedules = async () => {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:59',message:'fetchSchedules called',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'B'})}).catch(()=>{});
-    // #endregion
     setLoading(true);
-    const { data, error } = await supabase
-      .from("weekly_schedules")
-      .select("*")
-      .order("day_of_week", { ascending: true })
-      .order("start_time", { ascending: true });
+    try {
+      const { data, error } = await supabase
+        .from("weekly_schedules")
+        .select("*")
+        .order("day_of_week", { ascending: true })
+        .order("start_time", { ascending: true });
 
-    setLoading(false);
-
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:67',message:'fetchSchedules result',data:{hasError:!!error,errorMessage:error?.message,errorCode:error?.code,dataCount:data?.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'B'})}).catch(()=>{});
-    // #endregion
-    if (error) {
-      console.error("Error fetching schedules:", error);
-      // Check if table doesn't exist
-      if (error.code === 'PGRST205' || error.message?.includes('weekly_schedules')) {
-        setTableError("weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın: 20251211000000_add_weekly_schedule_and_lesson_completion.sql");
-        toast.error(
-          "weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın.",
-          { duration: 10000 }
-        );
+      if (error) {
+        console.error("Error fetching schedules:", error);
+        // Check if table doesn't exist
+        if (error.code === 'PGRST205' || error.message?.includes('weekly_schedules')) {
+          setTableError("weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın: 20251211000000_add_weekly_schedule_and_lesson_completion.sql");
+          toast.error(
+            "weekly_schedules tablosu bulunamadı. Lütfen migration'ı çalıştırın.",
+            { duration: 10000 }
+          );
+        } else {
+          toast.error("Program yüklenirken hata oluştu");
+          setTableError(null);
+        }
+        setSchedules([]);
       } else {
-        toast.error("Program yüklenirken hata oluştu");
         setTableError(null);
+        setSchedules(data || []);
       }
-      setSchedules([]); // Set empty array to prevent undefined errors
-      return;
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast.error("Beklenmeyen bir hata oluştu");
+      setSchedules([]);
+    } finally {
+      setLoading(false);
     }
-
-    setTableError(null);
-    setSchedules(data || []);
   };
 
   const handleAddSchedule = async () => {
@@ -280,9 +267,6 @@ export default function WeeklySchedulePage() {
     schedules: filteredSchedules.filter((s) => s.day_of_week === day.value),
   }));
 
-  // #region agent log
-  fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:243',message:'Render check',data:{loading,studentsCount:students.length,schedulesCount:schedules.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'E'})}).catch(()=>{});
-  // #endregion
   if (loading) {
     return (
       <DashboardLayout>
@@ -293,9 +277,24 @@ export default function WeeklySchedulePage() {
     );
   }
 
-  // #region agent log
-  fetch('http://127.0.0.1:7242/ingest/4eb69149-193e-46c9-93b6-1886faf0bd5f',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'WeeklySchedulePage.tsx:253',message:'Rendering main content',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'C'})}).catch(()=>{});
-  // #endregion
+  if (!user) {
+    return (
+      <DashboardLayout>
+        <PageHeader
+          title="Haftalık Ders Programı"
+          description="Öğrencilerinizin haftalık ders programını oluşturun ve otomatik ders planlaması yapın"
+        />
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-center text-muted-foreground py-8">
+              Lütfen giriş yapın.
+            </p>
+          </CardContent>
+        </Card>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout>
       <PageHeader
