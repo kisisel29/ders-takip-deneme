@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Plus, Search, Loader2 } from "lucide-react";
 import type { StudentWithParent } from "@/types/database";
 
@@ -63,6 +64,22 @@ export default function StudentsPage() {
   const activeCount = students.filter(s => s.is_active).length;
   const inactiveCount = students.filter(s => !s.is_active).length;
 
+  const handleDeleteStudent = async (studentId: string) => {
+    const { error } = await supabase
+      .from("students")
+      .delete()
+      .eq("id", studentId);
+
+    if (error) {
+      console.error("Error deleting student:", error);
+      toast.error("Öğrenci silinirken bir hata oluştu");
+      return;
+    }
+
+    toast.success("Öğrenci başarıyla silindi");
+    fetchStudents();
+  };
+
   return (
     <DashboardLayout>
       <PageHeader
@@ -117,7 +134,11 @@ export default function StudentsPage() {
       ) : (
         <div className="grid gap-3">
           {filteredStudents.map((student) => (
-            <StudentCard key={student.id} student={student} />
+            <StudentCard 
+              key={student.id} 
+              student={student} 
+              onDelete={handleDeleteStudent}
+            />
           ))}
         </div>
       )}
